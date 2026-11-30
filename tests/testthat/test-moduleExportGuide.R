@@ -13,8 +13,3 @@ test_that("guide module server 2 provides output", {
     expect_equal(class(output$exportGuide), "list")
   })
 })
-
-
-test_that("guide test app returns an app object", {
-  expect_equal(class(exportGuideApp()), "shiny.appobj")
-})

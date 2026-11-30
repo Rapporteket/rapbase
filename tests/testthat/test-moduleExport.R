@@ -183,10 +183,6 @@ test_that("exportDb fails when MYSQL_PASSWORD is missing", {
 })
 
 
-test_that("guide test app returns an app object", {
-  expect_equal(class(exportUCApp()), "shiny.appobj")
-})
-
 # remove test db
 if (is.null(check_db(is_test_that = FALSE))) {
   query <- c(

@@ -1,61 +1,17 @@
-#' Shiny modules providing GUI and server logic for Export
+#' Export module user interface
 #'
-#' Functions for registries that wants to implement exporting of registry
-#' databases, \emph{e.g.} for local development purposes. Also includes
-#' relevant helper functions
+#' Creates the Shiny UI elements used to configure and download an encrypted
+#' registry database or table export.
 #'
-#' @param id Character string module ID
-#' @param dbName Character string database name. If this is `data`, then the
-#' database name is taken from the environment variable `MYSQL_DB_DATA`.
-#' @param teamName Character string defining the github team name containing
-#' members allowed to export the database. Default value is \code{dbName}.
-#' @param eligible Logical defining if the module should be allowed to work at
-#' full capacity. This might be useful when access to module products should be
-#' restricted. Default is TRUE, \emph{i.e.} no restrictions.
-#' @param pubkey Character vector with public keys
-#' @param compress Logical if export data is to be compressed (using gzip).
-#' FALSE by default.
-#' @param dropTabs Character vector with names of tables
-#' to be excluded from export.
-#' @param session Shiny session object
-#' @param tableName Character string with name of table to export. Only used
-#' when exporting a single table, not the whole database.
-#' @param tableNames Character vector with names of tables to export. Only used
-#' when exporting the whole database, not a single table.
-#' @param query Character string with SQL query to fetch data to export. Only
-#' used when exporting a single table, not the whole database.
-#' @param format Character string with format to export data in. Only used
-#' when exporting a single table, not the whole database. Possible values are
+#' @param id Character string providing the Shiny module namespace.
 #'
-#' @return Shiny objects, mostly. Helper functions may return other stuff too.
-#' @name export
-#' @examples
-#' ## client user interface function
-#' ui <- shiny::fluidPage(
-#'   shiny::sidebarLayout(
-#'     shiny::sidebarPanel(
-#'       exportUCInput("test"),
-#'     ),
-#'     shiny::mainPanel(
-#'       NULL
-#'     )
-#'   )
-#' )
-#'
-#' ## server function
-#' server <- function(input, output, session) {
-#'   exportUCServer("test", dbName = "rapbase")
-#' }
-#'
-#' ## run the shiny app in an interactive environment
-#' if (interactive()) {
-#'   shiny::shinyApp(ui, server)
-#' }
-NULL
-
-# shiny modules
-#' @rdname export
+#' @return A `shiny.tag.list` containing the module UI elements.
 #' @export
+#'
+#' @examples
+#' ui <- shiny::fluidPage(
+#'   exportUCInput("export")
+#' )
 exportUCInput <- function(id) {
   shiny::tagList(
     shiny::uiOutput(shiny::NS(id, "exportPidUI")),
@@ -67,8 +23,29 @@ exportUCInput <- function(id) {
   )
 }
 
-#' @rdname export
+#' Export module server
+#'
+#' Implements server logic for selecting a GitHub user and public key,
+#' configuring a registry export, encrypting the export file, and providing it
+#' as a Shiny download.
+#'
+#' @param id Character string providing the Shiny module namespace.
+#' @param dbName Character string or reactive value defining the registry
+#'   database name. If set to `"data"`, the database name is obtained from the
+#'   `MYSQL_DB_DATA` environment variable.
+#' @param teamName Character string defining the GitHub team containing users
+#'   eligible to receive exports. Defaults to `dbName` when `dbName` is a
+#'   character string.
+#' @param eligible Logical or reactive logical defining whether export
+#'   functionality is available. Defaults to `shiny::reactiveVal(TRUE)`.
+#'
+#' @return A Shiny module server function.
 #' @export
+#'
+#' @examples
+#' server <- function(input, output, session) {
+#'   exportUCServer("export", dbName = "rapbase")
+#' }
 exportUCServer <- function(
   id, dbName, teamName = NULL,
   eligible = shiny::reactiveVal(TRUE)
@@ -357,49 +334,37 @@ exportUCServer <- function(
   })
 }
 
-#' @rdname export
+#' Export guide module user interface
+#'
+#' Creates the HTML output element used by the export guide module.
+#'
+#' @param id Character string providing the Shiny module namespace.
+#'
+#' @return A Shiny HTML output element.
 #' @export
-exportUCApp <- function(dbName = "rapbase") {
-  ui <- shiny::fluidPage(
-    exportUCInput("rapbaseExport")
-  )
-  server <- function(input, output, session) {
-    exportUCServer("rapbaseExport", dbName)
-  }
-
-  shiny::shinyApp(ui, server)
-}
-
-
-#' Shiny modules providing the Export Guide
 #'
-#' @param id Character string module ID
-#' @param dbName Character string registry name key
-#'
-#' @return Functions ui and server representing the (module) app
-#' @name exportGuide
 #' @examples
 #' ui <- shiny::fluidPage(
 #'   exportGuideUI("exportGuide")
 #' )
-#'
-#' server <- function(input, output, session) {
-#'   exportGuideServer("exportGuide", "test")
-#' }
-#'
-#' if (interactive()) {
-#'   shiny::shinyApp(ui, server)
-#' }
-NULL
-
-#' @rdname exportGuide
-#' @export
 exportGuideUI <- function(id) {
   shiny::htmlOutput(shiny::NS(id, "exportGuide"))
 }
 
-#' @rdname exportGuide
+#' Export guide module server
+#'
+#' Renders the export guide for a database name resolved to a registry name.
+#'
+#' @param id Character string providing the Shiny module namespace.
+#' @param dbName Character string providing the registry name key.
+#'
+#' @return A Shiny module server function.
 #' @export
+#'
+#' @examples
+#' server <- function(input, output, session) {
+#'   exportGuideServer("exportGuide", "test")
+#' }
 exportGuideServer <- function(id, dbName) {
   shiny::moduleServer(id, function(input, output, session) {
     output$exportGuide <- shiny::renderUI({
@@ -412,7 +377,14 @@ exportGuideServer <- function(id, dbName) {
   })
 }
 
-#' @rdname exportGuide
+#' Export guide module server with reactive database name
+#'
+#' Renders the export guide using a reactive registry database name.
+#'
+#' @param id Character string providing the Shiny module namespace.
+#' @param dbName Reactive value containing the registry database name.
+#'
+#' @return A Shiny module server function.
 #' @export
 exportGuideServer2 <- function(id, dbName) {
   shiny::moduleServer(id, function(input, output, session) {
@@ -426,25 +398,18 @@ exportGuideServer2 <- function(id, dbName) {
   })
 }
 
-#' @rdname exportGuide
-#' @export
-exportGuideApp <- function() {
-  ui <- shiny::fluidPage(
-    exportGuideUI("exportGuide")
-  )
-
-  server <- function(input, output, session) {
-    exportGuideServer("exportGuide", "test")
-  }
-
-  shiny::shinyApp(ui, server)
-}
-
-
 # helper functions
 
-#' @rdname export
-#' @export
+#' Format public keys for a Shiny select input
+#'
+#' Converts public keys to an abbreviated named list suitable for use as
+#' choices in a Shiny select input.
+#'
+#' @param pubkey Character vector containing public keys.
+#'
+#' @return A named list of public keys. Returns an empty list if `pubkey` is
+#'   not a character vector.
+#' @keywords internal
 selectListPubkey <- function(pubkey) {
   if (!is.character(pubkey)) return(list())
   listName <- substr(pubkey, nchar(pubkey) - 7, nchar(pubkey))
@@ -454,8 +419,22 @@ selectListPubkey <- function(pubkey) {
   as.list(pubkey)
 }
 
-#' @rdname export
-#' @export
+#' Export a registry database
+#'
+#' Creates a SQL dump of a registry database with optional exclusion of tables
+#' and optional gzip compression.
+#'
+#' @param dbName Character string or registry name key identifying the database.
+#' @param dropTabs Character vector containing table names to exclude from the
+#'   dump. Defaults to `NULL`.
+#' @param tableNames Character vector containing table names included in the
+#'   export. Used for logging. Defaults to `""`.
+#' @param compress Logical indicating whether the SQL dump should be compressed
+#'   with gzip. Defaults to `FALSE`.
+#' @param session Shiny session object used for export logging.
+#'
+#' @return Invisibly, the character path to the SQL or gzip-compressed SQL file.
+#' @keywords internal
 exportDb <- function(dbName, dropTabs = NULL,
                      tableNames = "", compress = FALSE, session) {
   if (!all(
@@ -525,9 +504,27 @@ exportDb <- function(dbName, dropTabs = NULL,
   invisible(f)
 }
 
-
-#' @rdname export
-#' @export
+#' Export query results to a file
+#'
+#' Executes a SQL query against a registry database and writes the resulting
+#' data frame to a temporary RDS or CSV file.
+#'
+#' @param dbName Character string or registry name key identifying the
+#'   database. If set to `"data"`, the database name is obtained from the
+#'   `MYSQL_DB_DATA` environment variable.
+#' @param tableName Character string with the name of the source table. Used
+#'   for export logging. Defaults to `""`.
+#' @param query Character string containing the SQL query used to retrieve the
+#'   data to export.
+#' @param format Character string specifying the export format. One of `"RDS"`
+#'   or `"CSV"`. Defaults to `"RDS"`.
+#' @param compress Logical indicating whether the export file should be
+#'   gzip-compressed. Defaults to `FALSE`.
+#' @param session Shiny session object used for export logging.
+#'
+#' @return Character string containing the path to the temporary RDS or CSV
+#'   file. The file has a `.gz` extension when compression is enabled.
+#' @keywords internal
 queryToFile <- function(dbName,
                         tableName = "",
                         query,
