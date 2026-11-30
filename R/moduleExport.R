@@ -398,25 +398,6 @@ exportGuideServer2 <- function(id, dbName) {
   })
 }
 
-#' Export guide app
-#'
-#' Builds a minimal Shiny app containing the export guide module.
-#'
-#' @return A `shiny.appobj`.
-#' @export
-exportGuideApp <- function() {
-  ui <- shiny::fluidPage(
-    exportGuideUI("exportGuide")
-  )
-
-  server <- function(input, output, session) {
-    exportGuideServer("exportGuide", "test")
-  }
-
-  shiny::shinyApp(ui, server)
-}
-
-
 # helper functions
 
 #' Format public keys for a Shiny select input
