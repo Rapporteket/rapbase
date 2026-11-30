@@ -409,7 +409,7 @@ exportGuideServer2 <- function(id, dbName) {
 #'
 #' @return A named list of public keys. Returns an empty list if `pubkey` is
 #'   not a character vector.
-#' @export
+#' @keywords internal
 selectListPubkey <- function(pubkey) {
   if (!is.character(pubkey)) return(list())
   listName <- substr(pubkey, nchar(pubkey) - 7, nchar(pubkey))
@@ -434,7 +434,7 @@ selectListPubkey <- function(pubkey) {
 #' @param session Shiny session object used for export logging.
 #'
 #' @return Invisibly, the character path to the SQL or gzip-compressed SQL file.
-#' @export
+#' @keywords internal
 exportDb <- function(dbName, dropTabs = NULL,
                      tableNames = "", compress = FALSE, session) {
   if (!all(
@@ -524,7 +524,7 @@ exportDb <- function(dbName, dropTabs = NULL,
 #'
 #' @return Character string containing the path to the temporary RDS or CSV
 #'   file. The file has a `.gz` extension when compression is enabled.
-#' @export
+#' @keywords internal
 queryToFile <- function(dbName,
                         tableName = "",
                         query,

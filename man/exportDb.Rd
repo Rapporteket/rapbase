@@ -27,3 +27,4 @@ Invisibly, the character path to the SQL or gzip-compressed SQL file.
 Creates a SQL dump of a registry database with optional exclusion of tables
 and optional gzip compression.
 }
+\keyword{internal}

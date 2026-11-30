@@ -17,3 +17,4 @@ A named list of public keys. Returns an empty list if `pubkey` is
 Converts public keys to an abbreviated named list suitable for use as
 choices in a Shiny select input.
 }
+\keyword{internal}

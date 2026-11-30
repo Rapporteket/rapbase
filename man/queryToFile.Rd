@@ -40,3 +40,4 @@ Character string containing the path to the temporary RDS or CSV
 Executes a SQL query against a registry database and writes the resulting
 data frame to a temporary RDS or CSV file.
 }
+\keyword{internal}
