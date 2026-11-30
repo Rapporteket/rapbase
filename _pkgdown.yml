@@ -99,7 +99,11 @@ reference:
     - statsServer2
     - statsGuideUI
     - statsGuideServer
-    - export
+    - exportUCInput
+    - exportUCServer
+    - exportGuideUI
+    - exportGuideServer
+    - exportGuideServer2
     - rapTheme
     - regTitle
     - memoryDisplay
