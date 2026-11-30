@@ -225,11 +225,6 @@ Helper functions to be used by shiny apps
   and server logic for user info widget
 - [`appNavbarUserWidget()`](appNavbarUserWidget.md) : Create widget for
   registry apps at Rapporteket
-- [`exportGuideUI()`](exportGuide.md)
-  [`exportGuideServer()`](exportGuide.md)
-  [`exportGuideServer2()`](exportGuide.md)
-  [`exportGuideApp()`](exportGuide.md) : Shiny modules providing the
-  Export Guide
 - [`statsInput()`](statsInput.md) : Stats Input UI
 - [`statsUI()`](statsUI.md) : Stats Output UI
 - [`statsServer()`](statsServer.md) : Stats Server Module
@@ -237,10 +232,14 @@ Helper functions to be used by shiny apps
 - [`statsGuideUI()`](statsGuideUI.md) : Stats Guide UI
 - [`statsGuideServer()`](statsGuideServer.md) : Stats Guide Server
   Module
-- [`exportUCInput()`](export.md) [`exportUCServer()`](export.md)
-  [`exportUCApp()`](export.md) [`selectListPubkey()`](export.md)
-  [`exportDb()`](export.md) [`queryToFile()`](export.md) : Shiny modules
-  providing GUI and server logic for Export
+- [`exportUCInput()`](exportUCInput.md) : Export module user interface
+- [`exportUCServer()`](exportUCServer.md) : Export module server
+- [`exportGuideUI()`](exportGuideUI.md) : Export guide module user
+  interface
+- [`exportGuideServer()`](exportGuideServer.md) : Export guide module
+  server
+- [`exportGuideServer2()`](exportGuideServer2.md) : Export guide module
+  server with reactive database name
 - [`rapTheme()`](rapTheme.md) : Theme of the app.
 - [`regTitle()`](regTitle.md) : Title on the top left of the app,
   including the logo

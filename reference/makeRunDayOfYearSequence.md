@@ -30,5 +30,5 @@ Integer vector of day numbers
 
 ``` r
 makeRunDayOfYearSequence(interval = "month")
-#>  [1] 329 359  25  56  84 115 145 176 206 237 268 298
+#>  [1] 334 364  30  61  89 120 150 181 211 242 273 303
 ```

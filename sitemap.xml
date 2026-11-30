@@ -23,9 +23,13 @@
 <url><loc>/reference/dot-data.html</loc></url>
 <url><loc>/reference/dot-getFun.html</loc></url>
 <url><loc>/reference/dot-testAutoReport.html</loc></url>
-<url><loc>/reference/export.html</loc></url>
 <url><loc>/reference/exportApp.html</loc></url>
-<url><loc>/reference/exportGuide.html</loc></url>
+<url><loc>/reference/exportDb.html</loc></url>
+<url><loc>/reference/exportGuideServer.html</loc></url>
+<url><loc>/reference/exportGuideServer2.html</loc></url>
+<url><loc>/reference/exportGuideUI.html</loc></url>
+<url><loc>/reference/exportUCInput.html</loc></url>
+<url><loc>/reference/exportUCServer.html</loc></url>
 <url><loc>/reference/filterAutoRep.html</loc></url>
 <url><loc>/reference/findNextRunDate.html</loc></url>
 <url><loc>/reference/getConfig.html</loc></url>
@@ -51,6 +55,7 @@
 <url><loc>/reference/navbarWidget.html</loc></url>
 <url><loc>/reference/noOptOutOk.html</loc></url>
 <url><loc>/reference/orgList2df.html</loc></url>
+<url><loc>/reference/queryToFile.html</loc></url>
 <url><loc>/reference/rapCloseDbConnection.html</loc></url>
 <url><loc>/reference/rapOpenDbConnection.html</loc></url>
 <url><loc>/reference/rapTheme.html</loc></url>
@@ -63,6 +68,7 @@
 <url><loc>/reference/runAutoReport.html</loc></url>
 <url><loc>/reference/runBulletin.html</loc></url>
 <url><loc>/reference/sanitizeLog.html</loc></url>
+<url><loc>/reference/selectListPubkey.html</loc></url>
 <url><loc>/reference/sendEmail.html</loc></url>
 <url><loc>/reference/stagingData.html</loc></url>
 <url><loc>/reference/stagingDataHelper.html</loc></url>
