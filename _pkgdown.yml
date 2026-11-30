@@ -92,7 +92,6 @@ reference:
     contents:
     - navbarWidget
     - appNavbarUserWidget
-    - exportGuide
     - statsInput
     - statsUI
     - statsServer
