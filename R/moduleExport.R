@@ -334,27 +334,6 @@ exportUCServer <- function(
   })
 }
 
-#' Export module app
-#'
-#' Builds a minimal Shiny app containing the registry export module.
-#'
-#' @param dbName Character string defining the registry database name.
-#'   Defaults to `"rapbase"`.
-#'
-#' @return A `shiny.appobj`.
-#' @export
-exportUCApp <- function(dbName = "rapbase") {
-  ui <- shiny::fluidPage(
-    exportUCInput("rapbaseExport")
-  )
-  server <- function(input, output, session) {
-    exportUCServer("rapbaseExport", dbName)
-  }
-
-  shiny::shinyApp(ui, server)
-}
-
-
 #' Export guide module user interface
 #'
 #' Creates the HTML output element used by the export guide module.
