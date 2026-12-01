@@ -36,5 +36,5 @@ A simple message listing the contents of the arguments
 
 ``` r
 .testAutoReport()
-#> [1] "/tmp/RtmprKPYPx/file19041abbaecc.txt"
+#> [1] "/tmp/RtmptGiK8n/file18f914d4a4e2.txt"
 ```
