@@ -112,7 +112,7 @@ exportUCServer <- function(
         pubkey_holder = NULL,
         pubkey        = input$exportKey
       )
-
+      file.remove(f)
       ef
     })
 
@@ -121,7 +121,10 @@ exportUCServer <- function(
         basename(encFile())
       },
       content = function(file) {
-        on.exit(shiny::removeModal(), add = TRUE)
+        on.exit({
+          gc()
+          shiny::removeModal()
+        }, add = TRUE)
         file.copy(encFile(), file)
       }
     )
