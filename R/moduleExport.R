@@ -121,9 +121,10 @@ exportUCServer <- function(
         basename(encFile())
       },
       content = function(file) {
-        on.exit(file.remove(encFile()), add = TRUE)
-        on.exit(gc(), add = TRUE)
-        on.exit(shiny::removeModal(), add = TRUE)
+        on.exit({
+          gc()
+          shiny::removeModal()
+        }, add = TRUE)
         file.copy(encFile(), file)
       }
     )
