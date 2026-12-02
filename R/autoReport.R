@@ -269,7 +269,7 @@ writeAutoReportData <- function(config) {
 #'
 #' @examples
 #' ar <- data.frame(type = c("A", "B"))
-#' filterAutoRep(ar, "type", "B") # ar2
+#' rapbase:::filterAutoRep(ar, "type", "B") # ar2
 #'
 filterAutoRep <- function(
   data,
@@ -579,7 +579,7 @@ runBulletin <- function() {
 #' @keywords internal
 #'
 #' @examples
-#' makeRunDayOfYearSequence(interval = "month")
+#' rapbase:::makeRunDayOfYearSequence(interval = "month")
 makeRunDayOfYearSequence <- function(startDay = Sys.Date(), interval) {
 
   # set end to a year from start
@@ -615,7 +615,7 @@ makeRunDayOfYearSequence <- function(startDay = Sys.Date(), interval) {
 #' @return String date for printing
 #' @examples
 #' # Will return Jan 30 in the current year and locale with default formatting
-#' findNextRunDate(runDayOfYear = c(10, 20, 30),
+#' rapbase:::findNextRunDate(runDayOfYear = c(10, 20, 30),
 #'  baseDayNum = 20, startDate = 1, terminateDate = 50)
 #' @keywords internal
 
