@@ -11,6 +11,8 @@
 #' token with the appropriate credentials.
 #'
 #' @return Character vector with results from the GitHub api request
+#'
+#' @keywords internal
 
 getGithub <- function(what, value, .token = NULL) {
   stopifnot(what %in% c("contributors", "members", "keys"))
