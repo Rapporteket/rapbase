@@ -63,16 +63,8 @@ reference:
     desc: >
       Handle automated reports
     contents:
-    - readAutoReportData
-    - writeAutoReportData
     - runAutoReport
     - runBulletin
-    - createAutoReport
-    - deleteAutoReport
-    - makeAutoReportTab
-    - makeRunDayOfYearSequence
-    - findNextRunDate
-    - filterAutoRep
     - autoReportUI
     - autoReportOrgInput
     - autoReportOrgServer
@@ -83,8 +75,6 @@ reference:
     - autoReportServer2
     - statsAutoreportUI
     - statsAutoreportServer
-    - .testAutoReport
-    - .getFun
 
   - title: Shiny
     desc: >

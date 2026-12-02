@@ -20,3 +20,4 @@ try(writeAutoReportData(config = config))
 }
 
 }
+\keyword{internal}

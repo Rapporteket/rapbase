@@ -17,3 +17,4 @@ Read automated report metadata
 try(readAutoReportData())
 }
 }
+\keyword{internal}

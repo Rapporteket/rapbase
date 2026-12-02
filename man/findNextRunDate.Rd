@@ -49,3 +49,4 @@ be printed
 findNextRunDate(runDayOfYear = c(10, 20, 30),
  baseDayNum = 20, startDate = 1, terminateDate = 50)
 }
+\keyword{internal}

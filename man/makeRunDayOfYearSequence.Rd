@@ -24,3 +24,4 @@ setting up automated reports at Rapporteket
 \examples{
 makeRunDayOfYearSequence(interval = "month")
 }
+\keyword{internal}

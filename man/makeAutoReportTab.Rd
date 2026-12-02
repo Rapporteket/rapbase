@@ -70,8 +70,5 @@ report id is obtained by collecting the string after the double underscore,
 Optionally, report id may be provided as the last column in the table to
 allow further development for registry specific purposes. Regardless, this
 column should normally be hidden in the GUI.
-
-Take a look at the
-\href{https://github.com/Rapporteket/rapRegTemplate/blob/main/inst/shinyApps/app1/server.R}{example shiny server function in rapRegTemplate}
-on how this function may be implemented.
 }
+\keyword{internal}
