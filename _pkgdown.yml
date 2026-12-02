@@ -75,6 +75,7 @@ reference:
     - autoReportServer2
     - statsAutoreportUI
     - statsAutoreportServer
+    - .testAutoReport
 
   - title: Shiny
     desc: >

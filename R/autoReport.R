@@ -300,7 +300,7 @@ filterAutoRep <- function(
 #' (0). Set to 0 by default
 #'
 #' @return A simple message listing the contents of the arguments
-#' @keywords internal
+#' @export
 #'
 #' @examples
 #' .testAutoReport()

@@ -26,4 +26,3 @@ config file
 \examples{
 .testAutoReport()
 }
-\keyword{internal}
