@@ -157,8 +157,6 @@ Various tools
   at Rapporteket
 - [`mst()`](makeStandardTable.md) : Make standard table for rmarkdown
   reports
-- [`getGithub()`](getGithub.md) : Collect various data from the GitHub
-  API
 
 ## Data
 
