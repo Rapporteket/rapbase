@@ -84,3 +84,4 @@ entry and saves the updated system configuration.
 \seealso{
 \code{\link{deleteAutoReport}}
 }
+\keyword{internal}
