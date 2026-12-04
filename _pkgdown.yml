@@ -110,7 +110,6 @@ reference:
     - noOptOutOk
     - renderRmd
     - makeStandardTable
-    - getGithub
 
   - title: Data
     desc: >
