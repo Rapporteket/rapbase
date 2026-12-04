@@ -25,3 +25,4 @@ Character vector with results from the GitHub api request
 \description{
 Collect various data from the GitHub API
 }
+\keyword{internal}
