@@ -270,7 +270,7 @@ test_that("daily staging can be registered in autoreport and replaced", {
             rows$synopsis,
             "Nattlig staging: RegData (.testAutoReport)"
           )
-          expect_match(output$staging_result, "Daglig staging registrert")
+          expect_match(output$staging_result, "Nattlig staging registrert", fixed = TRUE)
 
           # registering the same staging again replaces the existing row
           session$setInputs(register_autoreport = 2)
@@ -575,8 +575,7 @@ test_that("test cron job button is shown when enabled", {
         {
           expect_match(
             out_html(output$test_cron_job),
-            "Test: kjør registrerte staging-jobber",
-            fixed = TRUE
+            "Test: kjør registrerte<br>staging-jobber"
           )
         }
       )

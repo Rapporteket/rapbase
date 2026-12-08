@@ -233,12 +233,10 @@ mod_staging_server <- function(
         })
 
         stage_status(
-          paste0("Daglig staging registrert i autoreport
-          for datasett '", data_name, "'.")
+          paste0("Nattlig staging registrert i autoreport for datasett '", data_name, "'.")
         )
         refresh_token(refresh_token() + 1)
-        shiny::showNotification("Staging registrert i
-        autoreport.", type = "message")
+        shiny::showNotification("Nattlig staging registrert i autoreport.", type = "message")
       })
 
       pending_delete <- shiny::reactiveVal(NULL)
@@ -318,7 +316,7 @@ mod_staging_server <- function(
         }
         shiny::actionButton(
           inputId = session$ns("test_cron_job"),
-          label = "Test: kjør registrerte staging-jobber",
+          label = shiny::HTML("Test: kjør registrerte<br>staging-jobber"),
           class = "btn-warning",
           shiny::icon("play")
         )
