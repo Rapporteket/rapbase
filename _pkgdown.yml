@@ -65,8 +65,10 @@ reference:
     contents:
     - readAutoReportData
     - writeAutoReportData
+    - runStaging
     - runAutoReport
     - runBulletin
+    - runCronJob
     - createAutoReport
     - deleteAutoReport
     - makeAutoReportTab
