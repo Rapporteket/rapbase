@@ -16,7 +16,7 @@ mod_staging_ui <- function(id) {
         width = 3,
         shiny::selectizeInput(
           inputId = ns("data_name"),
-          label = "Navn på staged datasett:",
+          label = "Navn p\u00e5 staged datasett:",
           choices = "RegData",
           selected = "RegData",
           options = list(create = TRUE)
@@ -100,7 +100,7 @@ mod_staging_server <- function(
         )
       })
 
-      stage_status <- shiny::reactiveVal("Ingen staging kjørt i denne sesjonen.")
+      stage_status <- shiny::reactiveVal("Ingen staging kj\u00f8rt i denne sesjonen.")
 
       refresh_token <- shiny::reactiveVal(0)
 
@@ -139,7 +139,7 @@ mod_staging_server <- function(
         staging_function <- shiny::req(input$staging_function)
         shiny::req(nzchar(data_name), staging_function %in% staging_choices)
 
-        stage_status(paste0("Kjører staging-funksjon '", staging_function, "'..."))
+        stage_status(paste0("Kj\u00f8rer staging-funksjon '", staging_function, "'..."))
 
         save_result <- tryCatch(
           {
@@ -200,7 +200,7 @@ mod_staging_server <- function(
         dbList <- rapbase::rapOpenDbConnection("autoreport", "mysql")
         on.exit(rapbase::rapCloseDbConnection(dbList$con), add = TRUE)
 
-        # Fjerner eventuelle duplikater for samme staging før ny rad settes inn
+        # Fjerner eventuelle duplikater for samme staging foer ny rad settes inn
         DBI::dbWithTransaction(dbList$con, {
           DBI::dbExecute(
             dbList$con,
@@ -317,21 +317,21 @@ mod_staging_server <- function(
         }
         shiny::actionButton(
           inputId = session$ns("test_cron_job"),
-          label = shiny::HTML("Test: kjør registrerte<br>staging-jobber"),
+          label = shiny::HTML("Test: kj\u00f8r registrerte<br>staging-jobber"),
           class = "btn-warning",
           shiny::icon("play")
         )
       })
 
       shiny::observeEvent(input$test_cron_job, {
-        stage_status("Kjører staging-jobber fra autoreport...")
+        stage_status("Kj\u00f8rer staging-jobber fra autoreport...")
         result <- tryCatch(
           {
             runStaging(group = registryName)
-            "Staging-jobber fra autoreport er kjørt."
+            "Staging-jobber fra autoreport er kj\u00f8rt."
           },
           error = function(e) {
-            paste("Kjøring av staging-jobber feilet:", e$message)
+            paste("Kj\u00f8ring av staging-jobber feilet:", e$message)
           }
         )
         stage_status(result)
