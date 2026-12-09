@@ -615,12 +615,15 @@ runStaging <- function(
           f <- .getFun(paste0(rep$package, "::", rep$fun))
         }
         data <- do.call(what = f, args = params[names(params) != "name"])
-        saveStagingData(
+        saved <- saveStagingData(
           registryName = rep$package,
           dataName = dataName,
           data = data,
           dbTable = rep$package
         )
+        if (identical(saved, FALSE)) {
+          stop("Staging data could not be saved.")
+        }
         autLogger(
           user = rep$owner,
           name = rep$ownerName,
