@@ -75,6 +75,7 @@ mod_staging_ui <- function(id) {
 #' @param user Shiny user object used as owner of autoreport rows
 #' @param registryName Character string registry name used in staging database
 #' @param dbTable Character string table name in staging database
+#' @param testCronJobBtn Logical, if TRUE a button to test running staging jobs from autoreport is shown
 #' @return A shiny app server object
 #' @export
 mod_staging_server <- function(

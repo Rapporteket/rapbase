@@ -23,6 +23,8 @@ mod_staging_server(
 \item{registryName}{Character string registry name used in staging database}
 
 \item{dbTable}{Character string table name in staging database}
+
+\item{testCronJobBtn}{Logical, if TRUE a button to test running staging jobs from autoreport is shown}
 }
 \value{
 A shiny app server object

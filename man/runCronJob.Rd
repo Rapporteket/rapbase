@@ -10,12 +10,6 @@ runCronJob(group = NULL)
 \item{group}{Character string defining the registry, normally corresponding
 to the R package name. Default is NULL in which case auto reports for all
 registries are processed. Applies to auto reports only}
-
-\item{dato}{Date-class date defining the day for which auto reports are
-selected. Default is \code{Sys.Date()}. Does not apply to staging reports}
-
-\item{dryRun}{Logical defining if auto reports are to be sent. If TRUE no
-emails are sent. Default is FALSE. Applies to auto reports only}
 }
 \description{
 Usually to be called by a scheduler, e.g. cron. Runs staging reports first

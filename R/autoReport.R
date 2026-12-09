@@ -655,13 +655,9 @@ runStaging <- function(
 #' 'dispatchment' via \code{runAutoReport()}, all of them due on the given
 #' date. Bulletins are not included; use \code{runBulletin()} for these.
 #'
-#' @param dato Date-class date defining the day for which auto reports are
-#' selected. Default is \code{Sys.Date()}. Does not apply to staging reports
 #' @param group Character string defining the registry, normally corresponding
 #' to the R package name. Default is NULL in which case auto reports for all
 #' registries are processed. Applies to auto reports only
-#' @param dryRun Logical defining if auto reports are to be sent. If TRUE no
-#' emails are sent. Default is FALSE. Applies to auto reports only
 #'
 #' @return NULL
 #' @seealso \code{\link{runStaging}}, \code{\link{runAutoReport}}
