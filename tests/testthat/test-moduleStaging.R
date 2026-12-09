@@ -1,5 +1,5 @@
 # Tests for the staging shiny module. Staging database access is mocked and
-# autoreport database access uses an in-memory SQLite database (RSQLite), so
+# autoreport database access uses a temporary SQLite file (RSQLite), so
 # no MySQL infrastructure is needed.
 
 registryName <- "testReg"
@@ -9,7 +9,7 @@ userInfo <- list(
   email = "tester@skde.no",
   org = "000000"
 )
-stagingFunctions <- list(".testAutoReport")
+stagingFunctions <- list(".testAutoReport", "rapbase::.testAutoReport")
 
 out_html <- function(x) paste(as.character(x), collapse = " ")
 
@@ -19,11 +19,26 @@ make_mtimes <- function(names) {
   mtimes
 }
 
-make_autoreport_con <- function() {
-  con <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
-  withr::defer(DBI::dbDisconnect(con), envir = parent.frame())
-  DBI::dbExecute(
-    con,
+open_autoreport_db <- function(path) {
+  list(con = DBI::dbConnect(RSQLite::SQLite(), path))
+}
+
+autoreport_db_exec <- function(path, sql) {
+  con <- DBI::dbConnect(RSQLite::SQLite(), path)
+  on.exit(DBI::dbDisconnect(con))
+  DBI::dbExecute(con, sql)
+}
+
+autoreport_db_query <- function(path, sql) {
+  con <- DBI::dbConnect(RSQLite::SQLite(), path)
+  on.exit(DBI::dbDisconnect(con))
+  DBI::dbGetQuery(con, sql)
+}
+
+make_autoreport_db <- function() {
+  path <- tempfile(fileext = ".sqlite")
+  autoreport_db_exec(
+    path,
     paste0(
       "CREATE TABLE autoreport (id TEXT, synopsis TEXT, package TEXT, ",
       "fun TEXT, params TEXT, owner TEXT, ownerName TEXT, email TEXT, ",
@@ -31,7 +46,7 @@ make_autoreport_con <- function() {
       "type TEXT, startDate TEXT);"
     )
   )
-  con
+  path
 }
 
 test_that("staging UI returns a tag list with namespaced inputs and outputs", {
@@ -153,7 +168,7 @@ test_that("staging stores the result of the staging function", {
         {
           session$setInputs(
             data_name = " RegData ",
-            staging_function = ".testAutoReport",
+            staging_function = "rapbase::.testAutoReport",
             stage_data = 1
           )
           expect_equal(saved$registryName, registryName)
@@ -189,7 +204,7 @@ test_that("staging reports an error from the staging function", {
         {
           session$setInputs(
             data_name = "RegData",
-            staging_function = ".testAutoReport",
+            staging_function = "rapbase::.testAutoReport",
             stage_data = 1
           )
           expect_match(
@@ -235,10 +250,9 @@ test_that("staging is not run without a dataset name", {
 
 test_that("daily staging can be registered in autoreport and replaced", {
   skip_if_not_installed("RSQLite")
-  con <- make_autoreport_con()
+  dbPath <- make_autoreport_db()
   with_mocked_bindings(
-    rapOpenDbConnection = function(...) list(con = con),
-    rapCloseDbConnection = function(con) invisible(NULL),
+    rapOpenDbConnection = function(...) open_autoreport_db(dbPath),
     listStagingData = function(registryName, dbTable) character(),
     .package = "rapbase",
     {
@@ -256,7 +270,7 @@ test_that("daily staging can be registered in autoreport and replaced", {
             staging_function = ".testAutoReport",
             register_autoreport = 1
           )
-          rows <- DBI::dbGetQuery(con, "SELECT * FROM autoreport")
+          rows <- autoreport_db_query(dbPath, "SELECT * FROM autoreport")
           expect_equal(nrow(rows), 1)
           expect_equal(rows$type, "staging")
           expect_equal(rows$package, registryName)
@@ -275,7 +289,7 @@ test_that("daily staging can be registered in autoreport and replaced", {
           # registering the same staging again replaces the existing row
           session$setInputs(register_autoreport = 2)
           expect_equal(
-            nrow(DBI::dbGetQuery(con, "SELECT * FROM autoreport")),
+            nrow(autoreport_db_query(dbPath, "SELECT * FROM autoreport")),
             1
           )
         }
@@ -313,9 +327,9 @@ test_that("refresh of staged datasets re-queries the staging database", {
 
 test_that("staging jobs in autoreport for the registry are listed", {
   skip_if_not_installed("RSQLite")
-  con <- make_autoreport_con()
-  DBI::dbExecute(
-    con,
+  dbPath <- make_autoreport_db()
+  autoreport_db_exec(
+    dbPath,
     paste0(
       "INSERT INTO autoreport (id, synopsis, package, fun, params, type, ",
       "startDate) VALUES ",
@@ -326,8 +340,7 @@ test_that("staging jobs in autoreport for the registry are listed", {
     )
   )
   with_mocked_bindings(
-    rapOpenDbConnection = function(...) list(con = con),
-    rapCloseDbConnection = function(con) invisible(NULL),
+    rapOpenDbConnection = function(...) open_autoreport_db(dbPath),
     listStagingData = function(registryName, dbTable) character(),
     .package = "rapbase",
     {
@@ -378,9 +391,9 @@ test_that("staging jobs that cannot be read are reported", {
 
 test_that("staging job can be deleted from autoreport", {
   skip_if_not_installed("RSQLite")
-  con <- make_autoreport_con()
-  DBI::dbExecute(
-    con,
+  dbPath <- make_autoreport_db()
+  autoreport_db_exec(
+    dbPath,
     paste0(
       "INSERT INTO autoreport (id, synopsis, package, fun, params, type, ",
       "startDate) VALUES ",
@@ -389,8 +402,7 @@ test_that("staging job can be deleted from autoreport", {
     )
   )
   with_mocked_bindings(
-    rapOpenDbConnection = function(...) list(con = con),
-    rapCloseDbConnection = function(con) invisible(NULL),
+    rapOpenDbConnection = function(...) open_autoreport_db(dbPath),
     listStagingData = function(registryName, dbTable) character(),
     .package = "rapbase",
     {
@@ -406,7 +418,7 @@ test_that("staging job can be deleted from autoreport", {
           session$setInputs(delete_job = "job1")
           session$setInputs(confirm_delete_job = 1)
           expect_equal(
-            nrow(DBI::dbGetQuery(con, "SELECT id FROM autoreport")),
+            nrow(autoreport_db_query(dbPath, "SELECT id FROM autoreport")),
             0
           )
           expect_match(
