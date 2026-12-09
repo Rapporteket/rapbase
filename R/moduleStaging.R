@@ -75,6 +75,7 @@ mod_staging_ui <- function(id) {
 #' @param user Shiny user object used as owner of autoreport rows
 #' @param registryName Character string registry name used in staging database
 #' @param dbTable Character string table name in staging database
+#' @param dbType Character string database type, either "mysql" or "sqlite"
 #' @param testCronJobBtn Logical, if TRUE a button to test running staging jobs from autoreport is shown
 #' @return A shiny app server object
 #' @export
@@ -84,6 +85,7 @@ mod_staging_server <- function(
   user,
   registryName = Sys.getenv("SHINYPROXY_APPID"),
   dbTable = Sys.getenv("SHINYPROXY_APPID"),
+  dbType = "mysql",
   testCronJobBtn = FALSE
 ) {
   shiny::moduleServer(
@@ -197,7 +199,7 @@ mod_staging_server <- function(
         owner_email <- user_value(user$email)
         organization <- user_value(user$org)
 
-        dbList <- rapbase::rapOpenDbConnection("autoreport", "mysql")
+        dbList <- rapbase::rapOpenDbConnection("autoreport", dbType)
         on.exit(rapbase::rapCloseDbConnection(dbList$con), add = TRUE)
 
         # Fjerner eventuelle duplikater for samme staging foer ny rad settes inn
@@ -343,7 +345,7 @@ mod_staging_server <- function(
         refresh_token()
         tryCatch(
           {
-            dbList <- rapbase::rapOpenDbConnection("autoreport", "mysql")
+            dbList <- rapbase::rapOpenDbConnection("autoreport", dbType)
             on.exit(rapbase::rapCloseDbConnection(dbList$con), add = TRUE)
             DBI::dbGetQuery(
               dbList$con,
@@ -384,7 +386,7 @@ mod_staging_server <- function(
 
         removed <- tryCatch(
           {
-            dbList <- rapbase::rapOpenDbConnection("autoreport", "mysql")
+            dbList <- rapbase::rapOpenDbConnection("autoreport", dbType)
             on.exit(rapbase::rapCloseDbConnection(dbList$con), add = TRUE)
             DBI::dbExecute(
               dbList$con,
