@@ -10,6 +10,7 @@ mod_staging_server(
   user,
   registryName = Sys.getenv("SHINYPROXY_APPID"),
   dbTable = Sys.getenv("SHINYPROXY_APPID"),
+  dbType = "mysql",
   testCronJobBtn = FALSE
 )
 }
@@ -23,6 +24,8 @@ mod_staging_server(
 \item{registryName}{Character string registry name used in staging database}
 
 \item{dbTable}{Character string table name in staging database}
+
+\item{dbType}{Character string database type, either "mysql" or "sqlite"}
 
 \item{testCronJobBtn}{Logical, if TRUE a button to test running staging jobs from autoreport is shown}
 }
