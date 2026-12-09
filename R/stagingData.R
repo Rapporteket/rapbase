@@ -240,7 +240,7 @@ unwrapStagingData <- function(data) {
   k <- digest::digest(Sys.getenv("MYSQL_PASSWORD"), algo = "sha256", raw = TRUE)
   data |>
     sship::sym_dec(key = k, iv = NULL) |>
-    memDecompress(type = "xz") |>
+    memDecompress(type = "unknown") |>
     unserialize()
 }
 
