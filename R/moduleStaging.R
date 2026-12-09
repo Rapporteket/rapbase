@@ -145,11 +145,11 @@ mod_staging_server <- function(
 
         save_result <- tryCatch(
           {
-            stage_fun <- get(
-              staging_function,
-              envir = environment(mod_staging_server),
-              mode = "function"
-            )
+            stage_fun <- if (grepl("::", staging_function)) {
+              .getFun(staging_function)
+            } else {
+              .getFun(paste0(registryName, "::", staging_function))
+            }
             staged_data <- stage_fun()
 
             rapbase::saveStagingData(
