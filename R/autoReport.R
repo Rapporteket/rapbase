@@ -562,6 +562,118 @@ runBulletin <- function() {
   runAutoReport(type = c("bulletin"))
 }
 
+#' Run staging jobs registered in autoreport-db
+#'
+#' Runs staging jobs of type 'staging' and saves the resulting data to the staging
+#' database. Staging jobs do not send emails. Staged data is read by registry
+#' applications via \code{loadStagingData()}. Staging is intended to be run
+#' daily, usually by a scheduler via \code{runCronJob()}.
+#'
+#' @param group Character string defining the registry, normally corresponding
+#' to the R package name. Staging jobs are only run when group is provided. If
+#' NULL (default) no staging jobs are run
+#'
+#' @return NULL
+#' @seealso \code{\link{runCronJob}}
+#' @export
+
+runStaging <- function(
+  group = NULL
+) {
+
+  if (is.null(group)) {
+    message("runStaging: No group provided. No staging jobs are run.")
+    return(invisible(NULL))
+  }
+
+  reps <- readAutoReportData() |>
+    filterAutoRep(by = "type", pass = "staging") |>
+    filterAutoRep(by = "package", pass = group)
+
+  if (dim(reps)[1] == 0) {
+    message(
+      "runStaging: There are no staging reports to be processed."
+    )
+    return(invisible(NULL))
+  }
+
+  message("runStaging: Starting processing of staging reports")
+  for (i in seq_len(dim(reps)[1])) {
+    message(paste0(
+      "Processing staging report ", i, " of ", dim(reps)[1],
+      " from package ", reps$package[i], ". Synopsis: ", reps$synopsis[i]
+    ))
+    tryCatch(
+      {
+        rep <- reps[i, ] |> as.list()
+        params <- jsonlite::fromJSON(rep$params)
+        dataName <- params$name
+        # get referenced function and call it
+        if (grepl("::", rep$fun)) {
+          f <- .getFun(rep$fun)
+        } else {
+          f <- .getFun(paste0(rep$package, "::", rep$fun))
+        }
+        data <- do.call(what = f, args = params[names(params) != "name"])
+        saved <- saveStagingData(
+          registryName = rep$package,
+          dataName = dataName,
+          data = data,
+          dbTable = rep$package
+        )
+        if (identical(saved, FALSE)) {
+          stop("Staging data could not be saved.")
+        }
+        autLogger(
+          user = rep$owner,
+          name = rep$ownerName,
+          registryName = rep$package,
+          reshId = rep$organization,
+          type = rep$type,
+          pkg = rep$package,
+          fun = rep$fun,
+          param = rep$params,
+          msg = "staging completed"
+        )
+      },
+      error = function(e) {
+        warning(paste(
+          "Staging report ", i, " of ", dim(reps)[1], " from package ",
+          reps$package[i], " could not be processed. ",
+          "Organization: ", reps$organization[i],
+          " Moving on to the next. Error message: ",
+          e
+        ))
+      }
+    )
+  }
+  message("runStaging: Finished processing of staging reports")
+  invisible(NULL)
+}
+
+#' Run scheduled jobs for auto reports
+#'
+#' Usually to be called by a scheduler, e.g. cron. Runs staging reports first
+#' via \code{runStaging()}, then auto reports of type 'subscription' and
+#' 'dispatchment' via \code{runAutoReport()}, all of them due on the given
+#' date. Bulletins are not included; use \code{runBulletin()} for these.
+#'
+#' @param group Character string defining the registry, normally corresponding
+#' to the R package name. Default is NULL in which case auto reports for all
+#' registries are processed. Applies to auto reports only
+#'
+#' @return NULL
+#' @seealso \code{\link{runStaging}}, \code{\link{runAutoReport}}
+#' @export
+
+runCronJob <- function(
+  group = NULL
+) {
+  runStaging(group = group)
+  runAutoReport(group = group)
+  invisible(NULL)
+}
+
 ## Miscellaneous functions
 
 #' Make a sequence of day numbers from av given date and interval

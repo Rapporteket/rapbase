@@ -230,7 +230,7 @@ wrapStagingData <- function(data) {
 
   k <- digest::digest(Sys.getenv("MYSQL_PASSWORD"), algo = "sha256", raw = TRUE)
   serialize(data, connection = NULL) |>
-    memCompress(type = "gzip") |>
+    memCompress(type = "xz") |>
     sship::sym_enc(key = k, iv = NULL)
 }
 
@@ -240,7 +240,7 @@ unwrapStagingData <- function(data) {
   k <- digest::digest(Sys.getenv("MYSQL_PASSWORD"), algo = "sha256", raw = TRUE)
   data |>
     sship::sym_dec(key = k, iv = NULL) |>
-    memDecompress(type = "gzip") |>
+    memDecompress(type = "unknown") |>
     unserialize()
 }
 

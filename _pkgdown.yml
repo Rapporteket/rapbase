@@ -32,6 +32,8 @@ reference:
     - loadStagingData
     - deleteStagingData
     - cleanStagingData
+    - mod_staging_server
+    - mod_staging_ui
 
   - title: User information
     desc: >
@@ -65,8 +67,10 @@ reference:
     contents:
     - readAutoReportData
     - writeAutoReportData
+    - runStaging
     - runAutoReport
     - runBulletin
+    - runCronJob
     - createAutoReport
     - deleteAutoReport
     - makeAutoReportTab
