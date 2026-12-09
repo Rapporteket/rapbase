@@ -164,6 +164,9 @@ mod_staging_server <- function(
           }
         )
 
+        if (identical(save_result, FALSE)) {
+          save_result <- simpleError("Datasettet kunne ikke lagres.")
+        }
         if (inherits(save_result, "error")) {
           stage_status(paste("Staging feilet:", save_result$message))
           shiny::showNotification(stage_status(), type = "error")
