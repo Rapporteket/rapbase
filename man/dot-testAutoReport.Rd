@@ -23,6 +23,3 @@ A simple message listing the contents of the arguments
 Simple test of automated reporting from definitions provided in a yaml
 config file
 }
-\examples{
-.testAutoReport()
-}

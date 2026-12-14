@@ -12,9 +12,4 @@ a table of autoreport data
 \description{
 Read automated report metadata
 }
-\examples{
-\donttest{
-try(readAutoReportData())
-}
-}
 \keyword{internal}

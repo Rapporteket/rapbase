@@ -151,10 +151,6 @@ deleteAutoReport <- function(autoReportId) {
 #' @return a table of autoreport data
 #' @keywords internal
 #'
-#' @examples
-#' \donttest{
-#' try(readAutoReportData())
-#' }
 readAutoReportData <- function() {
   query <- paste0("SELECT * FROM autoreport;")
   res <- loadRegData("autoreport", query)
@@ -168,13 +164,6 @@ readAutoReportData <- function() {
 #'
 #' @return NULL
 #' @keywords internal
-#'
-#' @examples
-#' \donttest{
-#' # Example depend on environment variable R_RAP_CONFIG_PATH being set
-#' try(config <- readAutoReportData())
-#' try(writeAutoReportData(config = config))
-#' }
 #'
 writeAutoReportData <- function(config) {
   # Create empty data frame
@@ -267,10 +256,6 @@ writeAutoReportData <- function(config) {
 #' @return List of auto reports matching the filtering criteria
 #' @keywords internal
 #'
-#' @examples
-#' ar <- data.frame(type = c("A", "B"))
-#' rapbase:::filterAutoRep(ar, "type", "B") # ar2
-#'
 filterAutoRep <- function(
   data,
   by,
@@ -302,8 +287,6 @@ filterAutoRep <- function(
 #' @return A simple message listing the contents of the arguments
 #' @export
 #'
-#' @examples
-#' .testAutoReport()
 .testAutoReport <- function(aNum = 1, aChar = "a", anExp = Sys.Date(),
                             bulletin = 0) {
   if (bulletin == 0) {
@@ -578,8 +561,6 @@ runBulletin <- function() {
 #' @return Integer vector of day numbers
 #' @keywords internal
 #'
-#' @examples
-#' rapbase:::makeRunDayOfYearSequence(interval = "month")
 makeRunDayOfYearSequence <- function(startDay = Sys.Date(), interval) {
 
   # set end to a year from start
@@ -613,10 +594,6 @@ makeRunDayOfYearSequence <- function(startDay = Sys.Date(), interval) {
 #' 'Mandag 20. januar 2019' in a Norwegian locale
 #' @inheritParams createAutoReport
 #' @return String date for printing
-#' @examples
-#' # Will return Jan 30 in the current year and locale with default formatting
-#' rapbase:::findNextRunDate(runDayOfYear = c(10, 20, 30),
-#'  baseDayNum = 20, startDate = 1, terminateDate = 50)
 #' @keywords internal
 
 findNextRunDate <- function(
