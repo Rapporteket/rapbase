@@ -23,8 +23,4 @@ List of auto reports matching the filtering criteria
 \description{
 Generic function to filter various entities from auto report data
 }
-\examples{
-ar <- data.frame(type = c("A", "B"))
-filterAutoRep(ar, "type", "B") # ar2
-
-}
+\keyword{internal}
