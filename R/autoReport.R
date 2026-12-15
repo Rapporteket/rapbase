@@ -42,7 +42,7 @@
 #' @return Nothing unless dryRun is set TRUE in which case a list of all config
 #' will be returned
 #' @seealso \code{\link{deleteAutoReport}}
-#' @export
+#' @keywords internal
 
 createAutoReport <- function(
   synopsis,
@@ -122,7 +122,7 @@ createAutoReport <- function(
 #' @param autoReportId String providing the auto report unique id
 #'
 #' @seealso \code{\link{createAutoReport}}
-#' @export
+#' @keywords internal
 
 deleteAutoReport <- function(autoReportId) {
   message(
@@ -149,12 +149,8 @@ deleteAutoReport <- function(autoReportId) {
 #'
 #'
 #' @return a table of autoreport data
-#' @export
+#' @keywords internal
 #'
-#' @examples
-#' \donttest{
-#' try(readAutoReportData())
-#' }
 readAutoReportData <- function() {
   query <- paste0("SELECT * FROM autoreport;")
   res <- loadRegData("autoreport", query)
@@ -167,14 +163,7 @@ readAutoReportData <- function() {
 #' @param config a list of yaml configuration
 #'
 #' @return NULL
-#' @export
-#'
-#' @examples
-#' \donttest{
-#' # Example depend on environment variable R_RAP_CONFIG_PATH being set
-#' try(config <- readAutoReportData())
-#' try(writeAutoReportData(config = config))
-#' }
+#' @keywords internal
 #'
 writeAutoReportData <- function(config) {
   # Create empty data frame
@@ -265,11 +254,7 @@ writeAutoReportData <- function(config) {
 #' will allow reports to pass through the filter
 #'
 #' @return List of auto reports matching the filtering criteria
-#' @export
-#'
-#' @examples
-#' ar <- data.frame(type = c("A", "B"))
-#' filterAutoRep(ar, "type", "B") # ar2
+#' @keywords internal
 #'
 filterAutoRep <- function(
   data,
@@ -302,8 +287,6 @@ filterAutoRep <- function(
 #' @return A simple message listing the contents of the arguments
 #' @export
 #'
-#' @examples
-#' .testAutoReport()
 .testAutoReport <- function(aNum = 1, aChar = "a", anExp = Sys.Date(),
                             bulletin = 0) {
   if (bulletin == 0) {
@@ -337,7 +320,7 @@ filterAutoRep <- function(
 #' @param x string with explicit reference, i.e. 'package::function'
 #'
 #' @return value of the exported 'function' in 'package'
-#' @export
+#' @keywords internal
 
 .getFun <- function(x) {
   if (length(grep("::", x)) > 0) {
@@ -688,10 +671,8 @@ runCronJob <- function(
 #' "DSTday", "week", "month", "quarter" or "year")
 #'
 #' @return Integer vector of day numbers
-#' @export
+#' @keywords internal
 #'
-#' @examples
-#' makeRunDayOfYearSequence(interval = "month")
 makeRunDayOfYearSequence <- function(startDay = Sys.Date(), interval) {
 
   # set end to a year from start
@@ -725,11 +706,7 @@ makeRunDayOfYearSequence <- function(startDay = Sys.Date(), interval) {
 #' 'Mandag 20. januar 2019' in a Norwegian locale
 #' @inheritParams createAutoReport
 #' @return String date for printing
-#' @examples
-#' # Will return Jan 30 in the current year and locale with default formatting
-#' findNextRunDate(runDayOfYear = c(10, 20, 30),
-#'  baseDayNum = 20, startDate = 1, terminateDate = 50)
-#' @export
+#' @keywords internal
 
 findNextRunDate <- function(
   runDayOfYear,
@@ -763,7 +740,6 @@ findNextRunDate <- function(
   return(format(nextDate, format = returnFormat))
 }
 
-# nolint start
 #' Make table of automated reports
 #'
 #' Make a table to be rendered in a shiny app providing automated reports
@@ -785,10 +761,6 @@ findNextRunDate <- function(
 #' Optionally, report id may be provided as the last column in the table to
 #' allow further development for registry specific purposes. Regardless, this
 #' column should normally be hidden in the GUI.
-#'
-#' Take a look at the
-#' \href{https://github.com/Rapporteket/rapRegTemplate/blob/main/inst/shinyApps/app1/server.R}{example shiny server function in rapRegTemplate}
-#' on how this function may be implemented.
 #'
 #' @param namespace String naming namespace. Defaults to \code{character()} in
 #'   which case no namespace will be created. When this function is used by
@@ -816,8 +788,7 @@ findNextRunDate <- function(
 #'   the last column in the table. FALSE by default.
 #'
 #' @return Matrix providing a table to be rendered in a shiny app
-#' @export
-# nolint end
+#' @keywords internal
 
 makeAutoReportTab <- function(
   namespace = character(),

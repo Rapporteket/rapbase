@@ -21,6 +21,4 @@ This function provides an even sequence of day numbers spanning 365/366
 days from the start date and interval provided. Mainly to be used in
 setting up automated reports at Rapporteket
 }
-\examples{
-makeRunDayOfYearSequence(interval = "month")
-}
+\keyword{internal}

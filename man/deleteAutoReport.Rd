@@ -15,3 +15,4 @@ Delete existing report from config/db
 \seealso{
 \code{\link{createAutoReport}}
 }
+\keyword{internal}

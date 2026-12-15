@@ -15,3 +15,4 @@ value of the exported 'function' in 'package'
 \description{
 Provide explicit reference to function for do.call
 }
+\keyword{internal}

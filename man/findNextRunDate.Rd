@@ -44,8 +44,4 @@ Find the next date that an automated report is supposed to be run. Likely,
 this function will only be relevant for shiny apps when this date is to
 be printed
 }
-\examples{
-# Will return Jan 30 in the current year and locale with default formatting
-findNextRunDate(runDayOfYear = c(10, 20, 30),
- baseDayNum = 20, startDate = 1, terminateDate = 50)
-}
+\keyword{internal}
