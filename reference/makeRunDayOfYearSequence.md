@@ -25,10 +25,3 @@ makeRunDayOfYearSequence(startDay = Sys.Date(), interval)
 ## Value
 
 Integer vector of day numbers
-
-## Examples
-
-``` r
-makeRunDayOfYearSequence(interval = "month")
-#>  [1] 338   4  35  63  94 124 155 185 216 247 277 308
-```

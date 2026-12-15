@@ -89,7 +89,3 @@ double underscore, *e.g.* `strsplit(input$edit_button, "__")[[1]][2]`.
 Optionally, report id may be provided as the last column in the table to
 allow further development for registry specific purposes. Regardless,
 this column should normally be hidden in the GUI.
-
-Take a look at the [example shiny server function in
-rapRegTemplate](https://github.com/Rapporteket/rapRegTemplate/blob/main/inst/shinyApps/app1/server.R)
-on how this function may be implemented.

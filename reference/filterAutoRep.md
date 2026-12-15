@@ -29,12 +29,3 @@ filterAutoRep(data, by, pass)
 ## Value
 
 List of auto reports matching the filtering criteria
-
-## Examples
-
-``` r
-ar <- data.frame(type = c("A", "B"))
-filterAutoRep(ar, "type", "B") # ar2
-#>   type
-#> 1    B
-```

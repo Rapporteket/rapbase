@@ -31,10 +31,3 @@ config file
 ## Value
 
 A simple message listing the contents of the arguments
-
-## Examples
-
-``` r
-.testAutoReport()
-#> [1] "/tmp/RtmpOxN4jX/file1ce31372fef0.txt"
-```

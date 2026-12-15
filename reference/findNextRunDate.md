@@ -57,12 +57,3 @@ findNextRunDate(
 ## Value
 
 String date for printing
-
-## Examples
-
-``` r
-# Will return Jan 30 in the current year and locale with default formatting
-findNextRunDate(runDayOfYear = c(10, 20, 30),
- baseDayNum = 20, startDate = 1, terminateDate = 50)
-#> [1] "Saturday 21. February 1970"
-```

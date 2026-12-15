@@ -68,24 +68,9 @@ Handle logging
 
 Handle automated reports
 
-- [`readAutoReportData()`](readAutoReportData.md) : Read automated
-  report metadata
-- [`writeAutoReportData()`](writeAutoReportData.md) : Write automated
-  report metadata
 - [`runAutoReport()`](runAutoReport.md) : Run reports as defined in yaml
   config and ship content by email
 - [`runBulletin()`](runBulletin.md) : Run bulletin auto reports
-- [`createAutoReport()`](createAutoReport.md) : Create and add report to
-  config
-- [`deleteAutoReport()`](deleteAutoReport.md) : Delete existing report
-  from config/db
-- [`makeAutoReportTab()`](makeAutoReportTab.md) : Make table of
-  automated reports
-- [`makeRunDayOfYearSequence()`](makeRunDayOfYearSequence.md) : Make a
-  sequence of day numbers from av given date and interval
-- [`findNextRunDate()`](findNextRunDate.md) : Find next run date for
-  automated reports
-- [`filterAutoRep()`](filterAutoRep.md) : Filter auto report data
 - [`autoReportUI()`](autoReportUI.md) : Auto Report Main UI
 - [`autoReportOrgInput()`](autoReportOrgInput.md) : Organization
   Selection UI
@@ -107,8 +92,6 @@ Handle automated reports
   Report Module Server
 - [`.testAutoReport()`](dot-testAutoReport.md) : Simple test of
   automated report
-- [`.getFun()`](dot-getFun.md) : Provide explicit reference to function
-  for do.call
 
 ## Shiny
 
