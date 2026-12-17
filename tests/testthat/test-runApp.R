@@ -1,4 +1,4 @@
-test_that("runApp constructs a Shiny app from package functions", {
+test_that("runRegistryApp constructs a Shiny app from package functions", {
   captured <- NULL
 
   testthat::local_mocked_bindings(
@@ -9,7 +9,7 @@ test_that("runApp constructs a Shiny app from package functions", {
     .package = "shiny"
   )
 
-  app <- runApp(
+  app <- runRegistryApp(
     package = "rapbase",
     serverFunction = "halloRapporteket",
     uiFunction = "appNavbarUserWidget",
@@ -21,7 +21,7 @@ test_that("runApp constructs a Shiny app from package functions", {
   expect_identical(app$server, utils::getFromNamespace("halloRapporteket", "rapbase"))
 })
 
-test_that("runApp can set up JSON logging", {
+test_that("runRegistryApp can set up JSON logging", {
   logging_setup <- FALSE
 
   testthat::local_mocked_bindings(
@@ -37,7 +37,7 @@ test_that("runApp can set up JSON logging", {
     .package = "shiny"
   )
 
-  runApp(
+  runRegistryApp(
     package = "rapbase",
     serverFunction = "halloRapporteket",
     uiFunction = "appNavbarUserWidget",
@@ -47,7 +47,7 @@ test_that("runApp can set up JSON logging", {
   expect_true(logging_setup)
 })
 
-test_that("runApp enables browser launch when requested", {
+test_that("runRegistryApp enables browser launch when requested", {
   old_browser <- getOption("shiny.launch.browser")
   withr::defer(options(shiny.launch.browser = old_browser))
 
@@ -58,7 +58,7 @@ test_that("runApp enables browser launch when requested", {
     .package = "shiny"
   )
 
-  runApp(
+  runRegistryApp(
     package = "rapbase",
     serverFunction = "halloRapporteket",
     uiFunction = "appNavbarUserWidget",

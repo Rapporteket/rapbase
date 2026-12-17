@@ -10,4 +10,4 @@ rapbase::exportApp(teamName = "nord", dbName = "db_log", logAsJson = FALSE)
 
 rapbase::statsApp()
 
-rapbase::runApp(package = "rapRegTemplate", serverFunction = "app_server", uiFunction = "app_ui")
+rapbase::runRegistryApp(package = "rapRegTemplate", serverFunction = "app_server", uiFunction = "app_ui")

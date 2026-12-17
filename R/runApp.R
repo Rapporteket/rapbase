@@ -9,7 +9,7 @@
 #'
 #' @return A Shiny app object that can be run with `shiny::runApp()`.
 #' @export
-runApp <- function(
+runRegistryApp <- function(
   package,
   serverFunction = "app_server",
   uiFunction = "app_ui",
