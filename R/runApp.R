@@ -18,7 +18,7 @@ runRegistryApp <- function(
 ) {
   message("Running app!")
   if (logAsJson) {
-    rapbase::loggerSetup()
+    loggerSetup()
   }
   if (browser) {
     options(shiny.launch.browser = TRUE)
