@@ -16,17 +16,16 @@ runRegistryApp <- function(
   browser = FALSE,
   logAsJson = TRUE
 ) {
-  appLogger(
-    session = NULL,
-    msg = paste0(
+  if (logAsJson) {
+    loggerSetup()
+  }
+  message(
+    paste0(
       "Starting app with package ", package,
       ", server function ", serverFunction,
       " and UI function ", uiFunction
     )
   )
-  if (logAsJson) {
-    loggerSetup()
-  }
   if (browser) {
     options(shiny.launch.browser = TRUE)
   }
