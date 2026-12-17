@@ -186,7 +186,7 @@ test_that("staging stores the result of the staging function", {
   )
 })
 
-test_that("staging reports an error from the staging function", {
+test_that("staging jobs an error from the staging function", {
   with_mocked_bindings(
     .testAutoReport = function(...) stop("kaboom"),
     listStagingData = function(registryName, dbTable) character(),

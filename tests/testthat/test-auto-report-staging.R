@@ -34,7 +34,7 @@ test_that("runStaging does nothing without a group", {
   )
 })
 
-test_that("runStaging reports when there are no staging jobs for the group", {
+test_that("runstaging jobs when there are no staging jobs for the group", {
   with_mocked_bindings(
     loadRegData = function(...) {
       make_staging_report(registryName = "otherReg", packageName = "otherReg")
@@ -44,7 +44,7 @@ test_that("runStaging reports when there are no staging jobs for the group", {
     {
       expect_message(
         runStaging(group = "rapbase"),
-        "There are no staging reports to be processed"
+        "There are no staging jobs to be processed"
       )
       expect_null(suppressMessages(runStaging(group = "rapbase")))
     }
@@ -73,7 +73,7 @@ test_that("runStaging saves the result of a staging job and logs it", {
     {
       expect_message(
         runStaging(group = "rapbase"),
-        "Finished processing of staging reports"
+        "Finished processing of staging jobs"
       )
     }
   )

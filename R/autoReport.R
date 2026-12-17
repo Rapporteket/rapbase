@@ -574,12 +574,12 @@ runStaging <- function(
 
   if (dim(reps)[1] == 0) {
     message(
-      "runStaging: There are no staging reports to be processed."
+      "runStaging: There are no staging jobs to be processed."
     )
     return(invisible(NULL))
   }
 
-  message("runStaging: Starting processing of staging reports")
+  message("runStaging: Starting processing of staging jobs")
   for (i in seq_len(dim(reps)[1])) {
     message(paste0(
       "Processing staging report ", i, " of ", dim(reps)[1],
@@ -627,13 +627,13 @@ runStaging <- function(
       }
     )
   }
-  message("runStaging: Finished processing of staging reports")
+  message("runStaging: Finished processing of staging jobs")
   invisible(NULL)
 }
 
 #' Run scheduled jobs for auto reports
 #'
-#' Usually to be called by a scheduler, e.g. cron. Runs staging reports first
+#' Usually to be called by a scheduler, e.g. cron. Runs staging jobs first
 #' via \code{runStaging()}, then auto reports of type 'subscription' and
 #' 'dispatchment' via \code{runAutoReport()}, all of them due on the given
 #' date. Bulletins are not included; use \code{runBulletin()} for these.

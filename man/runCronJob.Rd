@@ -12,7 +12,7 @@ to the R package name. Default is NULL in which case auto reports for all
 registries are processed. Applies to auto reports only}
 }
 \description{
-Usually to be called by a scheduler, e.g. cron. Runs staging reports first
+Usually to be called by a scheduler, e.g. cron. Runs staging jobs first
 via \code{runStaging()}, then auto reports of type 'subscription' and
 'dispatchment' via \code{runAutoReport()}, all of them due on the given
 date. Bulletins are not included; use \code{runBulletin()} for these.
