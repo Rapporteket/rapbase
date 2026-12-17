@@ -13,7 +13,8 @@ runApp(
 )
 }
 \arguments{
-\item{package}{The name of the R package containing the server and UI functions.}
+\item{package}{The name of the R package containing
+the server and UI functions.}
 
 \item{serverFunction}{The server function for the Shiny app.}
 
