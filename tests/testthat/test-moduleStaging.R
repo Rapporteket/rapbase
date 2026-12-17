@@ -326,20 +326,20 @@ test_that("refresh of staged datasets re-queries the staging database", {
 
 test_that("staging jobs in autoreport for the registry are listed", {
   skip_if_not_installed("RSQLite")
-  dbPath <- make_autoreport_db()
-  autoreport_db_exec(
+  dbPath <- make_staging_db()
+  staging_db_exec(
     dbPath,
     paste0(
-      "INSERT INTO autoreport (id, synopsis, package, fun, params, type, ",
-      "startDate) VALUES ",
-      "('job1', 'Nattlig staging: RegData', 'testReg', '.testAutoReport', ",
-      "'{}', 'staging', '2026-01-01'), ",
-      "('job2', 'Abonnement', 'testReg', 'otherFun', '{}', 'subscription', ",
-      "'2026-01-01');"
+      "INSERT INTO staging (id, synopsis, ownerName, ownerEmail, frequency, ",
+      "registryName, packageName, functionName, dataName) VALUES ",
+      "('job1', 'Nattlig staging: RegData', 'Tore Tester', 'tester@skde.no', ",
+      "'day', 'testReg', 'testReg', '.testAutoReport', 'RegData'), ",
+      "('job2', 'Abonnement', 'Tore Tester', 'tester@skde.no', 'day', ",
+      "'otherReg', 'otherReg', 'otherFun', 'Other');"
     )
   )
   with_mocked_bindings(
-    rapOpenDbConnection = function(...) open_autoreport_db(dbPath),
+    rapOpenDbConnection = function(...) open_staging_db(dbPath),
     listStagingData = function(registryName, dbTable) character(),
     .package = "rapbase",
     {
@@ -390,18 +390,18 @@ test_that("staging jobs that cannot be read are reported", {
 
 test_that("staging job can be deleted from autoreport", {
   skip_if_not_installed("RSQLite")
-  dbPath <- make_autoreport_db()
-  autoreport_db_exec(
+  dbPath <- make_staging_db()
+  staging_db_exec(
     dbPath,
     paste0(
-      "INSERT INTO autoreport (id, synopsis, package, fun, params, type, ",
-      "startDate) VALUES ",
-      "('job1', 'Nattlig staging: RegData', 'testReg', '.testAutoReport', ",
-      "'{}', 'staging', '2026-01-01');"
+      "INSERT INTO staging (id, synopsis, ownerName, ownerEmail, frequency, ",
+      "registryName, packageName, functionName, dataName) VALUES ",
+      "('job1', 'Nattlig staging: RegData', 'Tore Tester', 'tester@skde.no', ",
+      "'day', 'testReg', 'testReg', '.testAutoReport', 'RegData');"
     )
   )
   with_mocked_bindings(
-    rapOpenDbConnection = function(...) open_autoreport_db(dbPath),
+    rapOpenDbConnection = function(...) open_staging_db(dbPath),
     listStagingData = function(registryName, dbTable) character(),
     .package = "rapbase",
     {
@@ -417,12 +417,12 @@ test_that("staging job can be deleted from autoreport", {
           session$setInputs(delete_job = "job1")
           session$setInputs(confirm_delete_job = 1)
           expect_equal(
-            nrow(autoreport_db_query(dbPath, "SELECT id FROM autoreport")),
+            nrow(staging_db_query(dbPath, "SELECT id FROM staging")),
             0
           )
           expect_match(
             output$staging_result,
-            "Slettet 1 staging-jobb(er) fra autoreport.",
+            "Slettet 1 staging-jobb(er)",
             fixed = TRUE
           )
         }
@@ -618,7 +618,7 @@ test_that("test cron job runs staging jobs for the registry", {
           expect_equal(ranGroup, registryName)
           expect_match(
             output$staging_result,
-            "Staging-jobber fra autoreport er kjørt.",
+            "Registrerte staging-jobber er kjørt.",
             fixed = TRUE
           )
         }
