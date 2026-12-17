@@ -7,7 +7,7 @@
 #' @param browser Logical indicating whether to launch the app in the browser.
 #' @param logAsJson Logical indicating whether to log messages as JSON.
 #'
-#' @return A Shiny app object that can be run with `shiny::runApp()`.
+#' @return A Shiny app object that can be run with `shiny::shinyApp()`.
 #' @export
 runRegistryApp <- function(
   package,

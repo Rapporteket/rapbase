@@ -25,7 +25,7 @@ the server and UI functions.}
 \item{logAsJson}{Logical indicating whether to log messages as JSON.}
 }
 \value{
-A Shiny app object that can be run with `shiny::runApp()`.
+A Shiny app object that can be run with `shiny::shinyApp()`.
 }
 \description{
 Run a Shiny app with the specified server and UI functions.
