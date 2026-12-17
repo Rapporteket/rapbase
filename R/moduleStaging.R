@@ -10,11 +10,11 @@ mod_staging_ui <- function(id) {
     shiny::h2("Datastaging"),
     shiny::p(
       "Denne modulen lar deg stasje preprosessert registerdata.
-      Du må selv definere ulike staging-funksjoner som returnerer
+      Du m\u00e5 selv definere ulike staging-funksjoner som returnerer
       et ferdig data frame som lagres i staging-databasen.
       Navnet p\u00e5 disse funksjonene settes som input i serverdelen av modulen.
       Du kan ogs\u00e5 registrere nattlig kj\u00f8ring av staging-jobber
-      som vil kjøre staging-jobbene automatisk hver natt."
+      som vil kj\u00f8re staging-jobbene automatisk hver natt."
     ),
     shiny::sidebarLayout(
       shiny::sidebarPanel(
