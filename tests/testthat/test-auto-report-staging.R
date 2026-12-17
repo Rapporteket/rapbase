@@ -1,4 +1,4 @@
-# Tests for staging jobs run from auto reports (runStaging and runCronJob).
+# Tests for staging jobs run from staging table in cronjob-db (runStaging).
 # Staging job rows, saving of staging data and logging are mocked, so no
 # database infrastructure is needed.
 
@@ -135,24 +135,4 @@ test_that("runStaging warns on a failing staging job and continues", {
   )
 
   expect_length(saves, 1)
-})
-
-test_that("runCronJob runs staging before auto reports for the group", {
-  calls <- character()
-  with_mocked_bindings(
-    runStaging = function(group = NULL) {
-      calls <<- c(calls, paste("runStaging", group))
-      invisible(NULL)
-    },
-    runAutoReport = function(group = NULL, ...) {
-      calls <<- c(calls, paste("runAutoReport", group))
-      invisible(NULL)
-    },
-    .package = "rapbase",
-    {
-      expect_null(runCronJob(group = "rapbase"))
-    }
-  )
-
-  expect_equal(calls, c("runStaging rapbase", "runAutoReport rapbase"))
 })

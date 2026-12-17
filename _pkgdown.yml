@@ -34,7 +34,6 @@ reference:
     - cleanStagingData
     - mod_staging_server
     - mod_staging_ui
-    - runCronJob
     - runStaging
 
   - title: User information

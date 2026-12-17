@@ -298,3 +298,88 @@ dbStagingProcess <- function(key, query, params = list(), statement = FALSE) {
 
   invisible(df)
 }
+
+#' Run staging jobs registered in cronjob-db
+#'
+#' Runs the staging jobs registered in the staging table and saves the resulting
+#' data to the staging database. Staging jobs do not send emails. Staged data is
+#' read by registry applications via \code{loadStagingData()}. Staging is
+#' intended to be run daily.
+#'
+#' @param group Character string defining the registry, normally corresponding
+#' to the R package name. Staging jobs are only run when group is provided. If
+#' NULL (default) no staging jobs are run
+#'
+#' @return NULL
+#' @export
+
+runStaging <- function(
+  group = NULL
+) {
+
+  if (is.null(group)) {
+    message("runStaging: No group provided. No staging jobs are run.")
+    return(invisible(NULL))
+  }
+
+  reps <- loadRegData("autoreport", "SELECT * FROM staging;") |>
+    dplyr::filter(.data$registryName == group)
+
+  if (dim(reps)[1] == 0) {
+    message(
+      "runStaging: There are no staging jobs to be processed."
+    )
+    return(invisible(NULL))
+  }
+
+  message("runStaging: Starting processing of staging jobs")
+  for (i in seq_len(dim(reps)[1])) {
+    message(paste0(
+      "Processing staging report ", i, " of ", dim(reps)[1],
+      " from package ", reps$packageName[i], ". Synopsis: ", reps$synopsis[i]
+    ))
+    tryCatch(
+      {
+        rep <- reps[i, ] |> as.list()
+        # get referenced function and call it
+        if (grepl("::", rep$functionName)) {
+          f <- .getFun(rep$functionName)
+        } else {
+          f <- .getFun(paste0(rep$packageName, "::", rep$functionName))
+        }
+        data <- f()
+        saved <- saveStagingData(
+          registryName = rep$registryName,
+          dataName = rep$dataName,
+          data = data,
+          dbTable = rep$registryName
+        )
+        if (identical(saved, FALSE)) {
+          stop("Staging data could not be saved.")
+        }
+        autLogger(
+          user = rep$ownerEmail,
+          name = rep$ownerName,
+          registryName = rep$registryName,
+          reshId = "NA",
+          type = "staging",
+          pkg = rep$packageName,
+          fun = rep$functionName,
+          param = rep$dataName,
+          msg = "staging completed"
+        )
+      },
+      error = function(e) {
+        warning(paste(
+          "Staging report ", i, " of ", dim(reps)[1], " from package ",
+          reps$packageName[i], " could not be processed. ",
+          "Registry: ", reps$registryName[i],
+          " Moving on to the next. Error message: ",
+          e
+        ))
+      }
+    )
+  }
+  message("runStaging: Finished processing of staging jobs")
+  invisible(NULL)
+}
