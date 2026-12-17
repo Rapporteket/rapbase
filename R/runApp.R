@@ -1,9 +1,11 @@
 #' Run a Shiny app with the specified server and UI functions.
 #'
-#' @param package The name of the R package containing
-#'  the server and UI functions.
-#' @param serverFunction The server function for the Shiny app.
-#' @param uiFunction The UI function for the Shiny app.
+#' @param package Character string specifying the name of the R package
+#' containing the server and UI functions.
+#' @param serverFunction Character string specifying the server function for
+#' the Shiny app.
+#' @param uiFunction Character string specifying the UI function for the Shiny
+#' app.
 #' @param browser Logical indicating whether to launch the app in the browser.
 #' @param logAsJson Logical indicating whether to log messages as JSON.
 #'

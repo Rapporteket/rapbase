@@ -13,12 +13,14 @@ runRegistryApp(
 )
 }
 \arguments{
-\item{package}{The name of the R package containing
-the server and UI functions.}
+\item{package}{Character string specifying the name of the R package
+containing the server and UI functions.}
 
-\item{serverFunction}{The server function for the Shiny app.}
+\item{serverFunction}{Character string specifying the server function for
+the Shiny app.}
 
-\item{uiFunction}{The UI function for the Shiny app.}
+\item{uiFunction}{Character string specifying the UI function for the Shiny
+app.}
 
 \item{browser}{Logical indicating whether to launch the app in the browser.}
 
