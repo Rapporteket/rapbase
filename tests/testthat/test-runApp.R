@@ -40,8 +40,7 @@ test_that("runRegistryApp can set up JSON logging", {
   runRegistryApp(
     package = "rapbase",
     serverFunction = "halloRapporteket",
-    uiFunction = "appNavbarUserWidget",
-    logAsJson = TRUE
+    uiFunction = "appNavbarUserWidget"
   )
 
   expect_true(logging_setup)
