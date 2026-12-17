@@ -202,6 +202,8 @@ Handle automated reports
 
 Helper functions to be used by shiny apps
 
+- [`runRegistryApp()`](runRegistryApp.md) : Run a Shiny app with the
+  specified server and UI functions.
 - [`navbarWidgetInput()`](navbarWidget.md)
   [`navbarWidgetServer2()`](navbarWidget.md)
   [`navbarWidgetApp()`](navbarWidget.md) : Shiny modules providing GUI
