@@ -84,6 +84,7 @@ reference:
     desc: >
       Helper functions to be used by shiny apps
     contents:
+    - runRegistryApp
     - navbarWidget
     - appNavbarUserWidget
     - statsInput
