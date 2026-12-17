@@ -1,5 +1,5 @@
-# Tests for the staging shiny module. Staging database access is mocked and
-# autoreport database access uses a temporary SQLite file (RSQLite), so
+# Tests for the staging shiny module. Autoreport database access is mocked and
+# the staging jobs table uses a temporary SQLite file (RSQLite), so
 # no MySQL infrastructure is needed.
 
 registryName <- "testReg"
@@ -19,31 +19,31 @@ make_mtimes <- function(names) {
   mtimes
 }
 
-open_autoreport_db <- function(path) {
+open_staging_db <- function(path) {
   list(con = DBI::dbConnect(RSQLite::SQLite(), path))
 }
 
-autoreport_db_exec <- function(path, sql) {
+staging_db_exec <- function(path, sql) {
   con <- DBI::dbConnect(RSQLite::SQLite(), path)
   on.exit(DBI::dbDisconnect(con))
   DBI::dbExecute(con, sql)
 }
 
-autoreport_db_query <- function(path, sql) {
+staging_db_query <- function(path, sql) {
   con <- DBI::dbConnect(RSQLite::SQLite(), path)
   on.exit(DBI::dbDisconnect(con))
   DBI::dbGetQuery(con, sql)
 }
 
-make_autoreport_db <- function() {
+make_staging_db <- function() {
   path <- tempfile(fileext = ".sqlite")
-  autoreport_db_exec(
+  staging_db_exec(
     path,
     paste0(
-      "CREATE TABLE autoreport (id TEXT, synopsis TEXT, package TEXT, ",
-      "fun TEXT, params TEXT, owner TEXT, ownerName TEXT, email TEXT, ",
-      "organization TEXT, `interval` TEXT, intervalName TEXT, ",
-      "type TEXT, startDate TEXT);"
+      "CREATE TABLE staging (id TEXT PRIMARY KEY, synopsis TEXT, ",
+      "ownerName TEXT, ownerEmail TEXT, frequency TEXT, registryName TEXT, ",
+      "packageName TEXT, functionName TEXT, dataName TEXT, ",
+      "lastUpdate TEXT DEFAULT CURRENT_TIMESTAMP);"
     )
   )
   path
@@ -248,11 +248,11 @@ test_that("staging is not run without a dataset name", {
   )
 })
 
-test_that("daily staging can be registered in autoreport and replaced", {
+test_that("daily staging can be registered in staging and replaced", {
   skip_if_not_installed("RSQLite")
-  dbPath <- make_autoreport_db()
+  dbPath <- make_staging_db()
   with_mocked_bindings(
-    rapOpenDbConnection = function(...) open_autoreport_db(dbPath),
+    rapOpenDbConnection = function(...) open_staging_db(dbPath),
     listStagingData = function(registryName, dbTable) character(),
     .package = "rapbase",
     {
@@ -270,16 +270,15 @@ test_that("daily staging can be registered in autoreport and replaced", {
             staging_function = ".testAutoReport",
             register_autoreport = 1
           )
-          rows <- autoreport_db_query(dbPath, "SELECT * FROM autoreport")
+          rows <- staging_db_query(dbPath, "SELECT * FROM staging")
           expect_equal(nrow(rows), 1)
-          expect_equal(rows$type, "staging")
-          expect_equal(rows$package, registryName)
-          expect_equal(rows$fun, ".testAutoReport")
-          expect_equal(rows$params, "{\"name\":\"RegData\"}")
-          expect_equal(rows$owner, "tester")
-          expect_equal(rows$organization, "000000")
-          expect_equal(rows$interval, "day")
-          expect_equal(rows$intervalName, "Daglig")
+          expect_equal(rows$registryName, registryName)
+          expect_equal(rows$packageName, registryName)
+          expect_equal(rows$functionName, ".testAutoReport")
+          expect_equal(rows$dataName, "RegData")
+          expect_equal(rows$ownerName, "Tore Tester")
+          expect_equal(rows$ownerEmail, "tester@skde.no")
+          expect_equal(rows$frequency, "day")
           expect_equal(
             rows$synopsis,
             "Nattlig staging: RegData (.testAutoReport)"
@@ -289,7 +288,7 @@ test_that("daily staging can be registered in autoreport and replaced", {
           # registering the same staging again replaces the existing row
           session$setInputs(register_autoreport = 2)
           expect_equal(
-            nrow(autoreport_db_query(dbPath, "SELECT * FROM autoreport")),
+            nrow(staging_db_query(dbPath, "SELECT * FROM staging")),
             1
           )
         }

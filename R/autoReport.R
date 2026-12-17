@@ -547,10 +547,10 @@ runBulletin <- function() {
 
 #' Run staging jobs registered in autoreport-db
 #'
-#' Runs staging jobs of type 'staging' and saves the resulting data to the staging
-#' database. Staging jobs do not send emails. Staged data is read by registry
-#' applications via \code{loadStagingData()}. Staging is intended to be run
-#' daily, usually by a scheduler via \code{runCronJob()}.
+#' Runs the staging jobs registered in the staging table and saves the resulting
+#' data to the staging database. Staging jobs do not send emails. Staged data is
+#' read by registry applications via \code{loadStagingData()}. Staging is
+#' intended to be run daily, usually by a scheduler via \code{runCronJob()}.
 #'
 #' @param group Character string defining the registry, normally corresponding
 #' to the R package name. Staging jobs are only run when group is provided. If
@@ -569,9 +569,8 @@ runStaging <- function(
     return(invisible(NULL))
   }
 
-  reps <- readAutoReportData() |>
-    filterAutoRep(by = "type", pass = "staging") |>
-    filterAutoRep(by = "package", pass = group)
+  reps <- loadRegData("autoreport", "SELECT * FROM staging;") |>
+    dplyr::filter(.data$registryName == group)
 
   if (dim(reps)[1] == 0) {
     message(
@@ -584,46 +583,44 @@ runStaging <- function(
   for (i in seq_len(dim(reps)[1])) {
     message(paste0(
       "Processing staging report ", i, " of ", dim(reps)[1],
-      " from package ", reps$package[i], ". Synopsis: ", reps$synopsis[i]
+      " from package ", reps$packageName[i], ". Synopsis: ", reps$synopsis[i]
     ))
     tryCatch(
       {
         rep <- reps[i, ] |> as.list()
-        params <- jsonlite::fromJSON(rep$params)
-        dataName <- params$name
         # get referenced function and call it
-        if (grepl("::", rep$fun)) {
-          f <- .getFun(rep$fun)
+        if (grepl("::", rep$functionName)) {
+          f <- .getFun(rep$functionName)
         } else {
-          f <- .getFun(paste0(rep$package, "::", rep$fun))
+          f <- .getFun(paste0(rep$packageName, "::", rep$functionName))
         }
-        data <- do.call(what = f, args = params[names(params) != "name"])
+        data <- f()
         saved <- saveStagingData(
-          registryName = rep$package,
-          dataName = dataName,
+          registryName = rep$registryName,
+          dataName = rep$dataName,
           data = data,
-          dbTable = rep$package
+          dbTable = rep$registryName
         )
         if (identical(saved, FALSE)) {
           stop("Staging data could not be saved.")
         }
         autLogger(
-          user = rep$owner,
+          user = rep$ownerEmail,
           name = rep$ownerName,
-          registryName = rep$package,
-          reshId = rep$organization,
-          type = rep$type,
-          pkg = rep$package,
-          fun = rep$fun,
-          param = rep$params,
+          registryName = rep$registryName,
+          reshId = "NA",
+          type = "staging",
+          pkg = rep$packageName,
+          fun = rep$functionName,
+          param = rep$dataName,
           msg = "staging completed"
         )
       },
       error = function(e) {
         warning(paste(
           "Staging report ", i, " of ", dim(reps)[1], " from package ",
-          reps$package[i], " could not be processed. ",
-          "Organization: ", reps$organization[i],
+          reps$packageName[i], " could not be processed. ",
+          "Registry: ", reps$registryName[i],
           " Moving on to the next. Error message: ",
           e
         ))

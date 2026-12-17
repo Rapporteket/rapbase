@@ -1,34 +1,31 @@
 # Tests for staging jobs run from auto reports (runStaging and runCronJob).
-# Auto report data, saving of staging data and logging are mocked, so no
+# Staging job rows, saving of staging data and logging are mocked, so no
 # database infrastructure is needed.
 
 make_staging_report <- function(
-  type = "staging",
-  package = "rapbase",
-  fun = ".testAutoReport",
-  params = "{\"name\": \"stagedData\", \"aNum\": \"3\"}"
+  registryName = "rapbase",
+  packageName = "rapbase",
+  functionName = ".testAutoReport",
+  dataName = "stagedData"
 ) {
   data.frame(
     id = "1",
     synopsis = "Test staging",
-    package = package,
-    fun = fun,
-    params = params,
-    owner = "tester",
     ownerName = "Tore Tester",
-    email = "tester@skde.no",
-    organization = "000000",
-    interval = "day",
-    intervalName = "Daglig",
-    type = type,
-    startDate = "2025-01-01",
+    ownerEmail = "tester@skde.no",
+    frequency = "day",
+    registryName = registryName,
+    packageName = packageName,
+    functionName = functionName,
+    dataName = dataName,
+    lastUpdate = "2025-01-01 00:00:00",
     stringsAsFactors = FALSE
   )
 }
 
 test_that("runStaging does nothing without a group", {
   with_mocked_bindings(
-    readAutoReportData = function() stop("should not be called"),
+    loadRegData = function(...) stop("should not be called"),
     .package = "rapbase",
     {
       expect_message(runStaging(), "No group provided")
@@ -39,11 +36,8 @@ test_that("runStaging does nothing without a group", {
 
 test_that("runStaging reports when there are no staging jobs for the group", {
   with_mocked_bindings(
-    readAutoReportData = function() {
-      rbind(
-        make_staging_report(type = "subscription"),
-        make_staging_report(package = "otherReg")
-      )
+    loadRegData = function(...) {
+      make_staging_report(registryName = "otherReg", packageName = "otherReg")
     },
     saveStagingData = function(...) stop("should not be called"),
     .package = "rapbase",
@@ -61,7 +55,7 @@ test_that("runStaging saves the result of a staging job and logs it", {
   saves <- list()
   logs <- 0
   with_mocked_bindings(
-    readAutoReportData = function() make_staging_report(),
+    loadRegData = function(...) make_staging_report(),
     saveStagingData = function(registryName, dataName, data, dbTable = "data") {
       saves[[length(saves) + 1]] <<- list(
         registryName = registryName,
@@ -88,19 +82,18 @@ test_that("runStaging saves the result of a staging job and logs it", {
   expect_equal(saves[[1]]$registryName, "rapbase")
   expect_equal(saves[[1]]$dataName, "stagedData")
   expect_equal(saves[[1]]$dbTable, "rapbase")
-  # aNum parameter is passed on to the staging function
-  expect_true(any(grepl("aNum: 3", readLines(saves[[1]]$data))))
+  # staging function is called without arguments, so its defaults are used
+  expect_true(any(grepl("aNum: 1", readLines(saves[[1]]$data))))
   expect_equal(logs, 1)
 })
 
 test_that("runStaging only processes staging jobs of the given group", {
   saves <- list()
   with_mocked_bindings(
-    readAutoReportData = function() {
+    loadRegData = function(...) {
       rbind(
         make_staging_report(),
-        make_staging_report(package = "otherReg"),
-        make_staging_report(type = "subscription")
+        make_staging_report(registryName = "otherReg", packageName = "otherReg")
       )
     },
     saveStagingData = function(registryName, dataName, data, dbTable = "data") {
@@ -121,9 +114,9 @@ test_that("runStaging only processes staging jobs of the given group", {
 test_that("runStaging warns on a failing staging job and continues", {
   saves <- list()
   with_mocked_bindings(
-    readAutoReportData = function() {
+    loadRegData = function(...) {
       rbind(
-        make_staging_report(fun = "noSuchFunction"),
+        make_staging_report(functionName = "noSuchFunction"),
         make_staging_report()
       )
     },

@@ -9,7 +9,12 @@ mod_staging_ui <- function(id) {
   shiny::tagList(
     shiny::h2("Datastaging"),
     shiny::p(
-      "Stager data fra valgt stagingfunksjon i staging-databasen via rapbase."
+      "Denne modulen lar deg stasje preprosessert registerdata.
+      Du må selv definere ulike staging-funksjoner som returnerer
+      et ferdig data frame som lagres i staging-databasen.
+      Navnet p\u00e5 disse funksjonene settes som input i serverdelen av modulen.
+      Du kan ogs\u00e5 registrere nattlig kj\u00f8ring av staging-jobber
+      som vil kjøre staging-jobbene automatisk hver natt."
     ),
     shiny::sidebarLayout(
       shiny::sidebarPanel(
@@ -54,7 +59,7 @@ mod_staging_ui <- function(id) {
         shiny::tags$br(),
         shiny::uiOutput(outputId = ns("staging_sets")),
         shiny::tags$hr(),
-        shiny::h4("Staging-jobber i autoreport"),
+        shiny::h4("Registrerte staging-jobber"),
         shiny::actionButton(
           inputId = ns("refresh_jobs"),
           label = "Oppdater liste",
@@ -72,11 +77,11 @@ mod_staging_ui <- function(id) {
 #'
 #' @param id Character string module namespace
 #' @param stagingFunctions Character vector with names of exported functions returning a finished data frame to stage
-#' @param user Shiny user object used as owner of autoreport rows
+#' @param user Shiny user object used as owner of staging jobs
 #' @param registryName Character string registry name used in staging database
 #' @param dbTable Character string table name in staging database
 #' @param dbType Character string database type, either "mysql" or "sqlite"
-#' @param testCronJobBtn Logical, if TRUE a button to test running staging jobs from autoreport is shown
+#' @param testCronJobBtn Logical, if TRUE a button to test running registered staging jobs is shown
 #' @return A shiny app server object
 #' @export
 mod_staging_server <- function(
@@ -191,16 +196,9 @@ mod_staging_server <- function(
         staging_function <- shiny::req(input$staging_function)
         shiny::req(nzchar(data_name), staging_function %in% staging_choices)
 
-        params <- as.character(jsonlite::toJSON(
-          list(name = data_name),
-          auto_unbox = TRUE
-        ))
-
         user_value <- function(x) if (is.function(x)) x()[1] else x[1]
-        owner <- user_value(user$name)
         owner_name <- user_value(user$fullName)
         owner_email <- user_value(user$email)
-        organization <- user_value(user$org)
 
         dbList <- rapbase::rapOpenDbConnection("autoreport", dbType)
         on.exit(rapbase::rapCloseDbConnection(dbList$con), add = TRUE)
@@ -209,40 +207,36 @@ mod_staging_server <- function(
         DBI::dbWithTransaction(dbList$con, {
           DBI::dbExecute(
             dbList$con,
-            "DELETE FROM autoreport WHERE type = ? AND package = ?
-            AND fun = ? AND params = ?",
-            params = list("staging", registryName, staging_function, params)
+            "DELETE FROM staging WHERE registryName = ?
+            AND functionName = ? AND dataName = ?",
+            params = list(registryName, staging_function, data_name)
           )
           DBI::dbExecute(
             dbList$con,
             paste0(
-              "INSERT INTO autoreport (id, synopsis, package, fun, params, owner, ",
-              "ownerName, email, organization, `interval`, intervalName, type, startDate) ",
-              "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+              "INSERT INTO staging (id, synopsis, ownerName, ownerEmail, ",
+              "frequency, registryName, packageName, functionName, dataName) ",
+              "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
             ),
             params = list(
               paste0("staging_", format(Sys.time(), "%Y%m%d%H%M%OS6")),
               paste0("Nattlig staging: ", data_name, " (", staging_function, ")"),
-              registryName,
-              staging_function,
-              params,
-              owner,
               owner_name,
               owner_email,
-              organization,
               "day",
-              "Daglig",
-              "staging",
-              format(Sys.Date(), "%Y-%m-%d")
+              registryName,
+              registryName,
+              staging_function,
+              data_name
             )
           )
         })
 
         stage_status(
-          paste0("Nattlig staging registrert i autoreport for datasett '", data_name, "'.")
+          paste0("Nattlig staging registrert for datasett '", data_name, "'.")
         )
         refresh_token(refresh_token() + 1)
-        shiny::showNotification("Nattlig staging registrert i autoreport.", type = "message")
+        shiny::showNotification("Nattlig staging registrert.", type = "message")
       })
 
       pending_delete <- shiny::reactiveVal(NULL)
@@ -329,11 +323,11 @@ mod_staging_server <- function(
       })
 
       shiny::observeEvent(input$test_cron_job, {
-        stage_status("Kj\u00f8rer staging-jobber fra autoreport...")
+        stage_status("Kj\u00f8rer registrerte staging-jobber...")
         result <- tryCatch(
           {
             runStaging(group = registryName)
-            "Staging-jobber fra autoreport er kj\u00f8rt."
+            "Registrerte staging-jobber er kj\u00f8rt."
           },
           error = function(e) {
             paste("Kj\u00f8ring av staging-jobber feilet:", e$message)
@@ -344,7 +338,7 @@ mod_staging_server <- function(
         shiny::showNotification(result, type = "message")
       })
 
-      autoreport_jobs <- shiny::reactive({
+      staging_jobs <- shiny::reactive({
         refresh_token()
         tryCatch(
           {
@@ -353,10 +347,10 @@ mod_staging_server <- function(
             DBI::dbGetQuery(
               dbList$con,
               paste0(
-                "SELECT id, synopsis, fun, startDate FROM autoreport ",
-                "WHERE type = ? AND package = ? ORDER BY startDate, id"
+                "SELECT id, synopsis, functionName, lastUpdate FROM staging ",
+                "WHERE registryName = ? ORDER BY lastUpdate, id"
               ),
-              params = list("staging", registryName)
+              params = list(registryName)
             )
           },
           error = function(e) e
@@ -370,7 +364,7 @@ mod_staging_server <- function(
         shiny::showModal(
           shiny::modalDialog(
             title = "Slett staging-jobb",
-            "Slette denne staging-jobben fra autoreport? Dette kan ikke angres.",
+            "Slette denne staging-jobben? Dette kan ikke angres.",
             footer = shiny::tagList(
               shiny::modalButton("Avbryt"),
               shiny::actionButton(
@@ -393,8 +387,8 @@ mod_staging_server <- function(
             on.exit(rapbase::rapCloseDbConnection(dbList$con), add = TRUE)
             DBI::dbExecute(
               dbList$con,
-              "DELETE FROM autoreport WHERE id = ? AND type = ? AND package = ?",
-              params = list(job_id, "staging", registryName)
+              "DELETE FROM staging WHERE id = ? AND registryName = ?",
+              params = list(job_id, registryName)
             )
           },
           error = function(e) e
@@ -406,9 +400,9 @@ mod_staging_server <- function(
           return(invisible(NULL))
         }
 
-        stage_status(paste0("Slettet ", removed, " staging-jobb(er) fra autoreport."))
+        stage_status(paste0("Slettet ", removed, " staging-jobb(er)."))
         refresh_token(refresh_token() + 1)
-        shiny::showNotification("Staging-jobb slettet fra autoreport.", type = "message")
+        shiny::showNotification("Staging-jobb slettet.", type = "message")
       })
 
       output$staging_result <- shiny::renderText({
@@ -454,19 +448,19 @@ mod_staging_server <- function(
       })
 
       output$staging_jobs <- shiny::renderUI({
-        jobs <- autoreport_jobs()
+        jobs <- staging_jobs()
         if (inherits(jobs, "error")) {
           return(shiny::p(paste("Kunne ikke lese staging-jobber:", jobs$message)))
         }
         if (nrow(jobs) == 0) {
-          return(shiny::p("Ingen staging-jobber i autoreport."))
+          return(shiny::p("Ingen staging-jobber registrert."))
         }
 
         rows <- lapply(seq_len(nrow(jobs)), function(i) {
           shiny::tags$tr(
             shiny::tags$td(jobs$synopsis[i]),
-            shiny::tags$td(jobs$fun[i]),
-            shiny::tags$td(jobs$startDate[i]),
+            shiny::tags$td(jobs$functionName[i]),
+            shiny::tags$td(as.character(jobs$lastUpdate[i])),
             shiny::tags$td(
               shiny::tags$button(
                 "Slett",
@@ -488,7 +482,7 @@ mod_staging_server <- function(
             shiny::tags$tr(
               shiny::tags$th("Beskrivelse"),
               shiny::tags$th("Funksjon"),
-              shiny::tags$th("Startdato"),
+              shiny::tags$th("Sist oppdatert"),
               shiny::tags$th("")
             )
           ),

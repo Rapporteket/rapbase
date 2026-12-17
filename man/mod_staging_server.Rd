@@ -19,7 +19,7 @@ mod_staging_server(
 
 \item{stagingFunctions}{Character vector with names of exported functions returning a finished data frame to stage}
 
-\item{user}{Shiny user object used as owner of autoreport rows}
+\item{user}{Shiny user object used as owner of staging jobs}
 
 \item{registryName}{Character string registry name used in staging database}
 
@@ -27,7 +27,7 @@ mod_staging_server(
 
 \item{dbType}{Character string database type, either "mysql" or "sqlite"}
 
-\item{testCronJobBtn}{Logical, if TRUE a button to test running staging jobs from autoreport is shown}
+\item{testCronJobBtn}{Logical, if TRUE a button to test running registered staging jobs is shown}
 }
 \value{
 A shiny app server object

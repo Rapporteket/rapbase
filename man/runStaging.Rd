@@ -2,7 +2,7 @@
 % Please edit documentation in R/autoReport.R
 \name{runStaging}
 \alias{runStaging}
-\title{Run staging jobs registered in autoreport-db}
+\title{Run staging jobs registered in staging-db}
 \usage{
 runStaging(group = NULL)
 }
@@ -12,10 +12,10 @@ to the R package name. Staging jobs are only run when group is provided. If
 NULL (default) no staging jobs are run}
 }
 \description{
-Runs staging jobs of type 'staging' and saves the resulting data to the staging
-database. Staging jobs do not send emails. Staged data is read by registry
-applications via \code{loadStagingData()}. Staging is intended to be run
-daily, usually by a scheduler via \code{runCronJob()}.
+Runs the staging jobs registered in the staging table and saves the resulting
+data to the staging database. Staging jobs do not send emails. Staged data is
+read by registry applications via \code{loadStagingData()}. Staging is
+intended to be run daily, usually by a scheduler via \code{runCronJob()}.
 }
 \seealso{
 \code{\link{runCronJob}}
