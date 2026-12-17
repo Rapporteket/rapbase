@@ -16,7 +16,14 @@ runRegistryApp <- function(
   browser = FALSE,
   logAsJson = TRUE
 ) {
-  message("Running app!")
+  appLogger(
+    session = NULL,
+    msg = paste0(
+      "Starting app with package ", package,
+      ", server function ", serverFunction,
+      " and UI function ", uiFunction
+    )
+  )
   if (logAsJson) {
     loggerSetup()
   }
