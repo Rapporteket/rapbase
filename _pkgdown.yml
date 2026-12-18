@@ -32,6 +32,9 @@ reference:
     - loadStagingData
     - deleteStagingData
     - cleanStagingData
+    - mod_staging_server
+    - mod_staging_ui
+    - runStaging
 
   - title: User information
     desc: >
