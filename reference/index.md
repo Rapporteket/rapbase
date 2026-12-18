@@ -31,6 +31,12 @@ Handle staging data
   [`loadStagingData()`](stagingData.md)
   [`deleteStagingData()`](stagingData.md)
   [`cleanStagingData()`](stagingData.md) : Staging data functions
+- [`mod_staging_server()`](mod_staging_server.md) : Server logic for
+  staging module
+- [`mod_staging_ui()`](mod_staging_ui.md) : Shiny module for staging
+  preprocessed registry data
+- [`runStaging()`](runStaging.md) : Run staging jobs registered in
+  cronjob-db
 
 ## User information
 

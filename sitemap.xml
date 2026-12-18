@@ -52,6 +52,8 @@
 <url><loc>/reference/makeStandardTable.html</loc></url>
 <url><loc>/reference/memoryDisplay.html</loc></url>
 <url><loc>/reference/memoryTitle.html</loc></url>
+<url><loc>/reference/mod_staging_server.html</loc></url>
+<url><loc>/reference/mod_staging_ui.html</loc></url>
 <url><loc>/reference/navbarWidget.html</loc></url>
 <url><loc>/reference/noOptOutOk.html</loc></url>
 <url><loc>/reference/orgList2df.html</loc></url>
@@ -68,6 +70,7 @@
 <url><loc>/reference/runAutoReport.html</loc></url>
 <url><loc>/reference/runBulletin.html</loc></url>
 <url><loc>/reference/runRegistryApp.html</loc></url>
+<url><loc>/reference/runStaging.html</loc></url>
 <url><loc>/reference/sanitizeLog.html</loc></url>
 <url><loc>/reference/selectListPubkey.html</loc></url>
 <url><loc>/reference/sendEmail.html</loc></url>
